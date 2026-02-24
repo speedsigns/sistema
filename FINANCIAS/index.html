@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPEED SIGNS FINANCIAS | Sistema</title>
+
+    <!-- Bootstrap, Font Awesome e font Inter -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Manifest para PWA -->
+    <link rel="manifest" href="manifest.json">
+
+    <style>
+        /* ===== VARIÁVEIS ===== */
+        :root {
+            --primary-dark: #0a2540;
+            --primary-soft: #1e3a5f;
+            --accent-gold: #d4af37;
+            --accent-soft: #f8f3e0;
+            --gray-light: #f9fcff;
+            --border-light: #e2eaf2;
+            --text-body: #2d3e50;
+            --text-muted: #5f7a99;
+            --sidebar-width: 260px;
+            --radius-card: 24px;
+            --shadow-sm: 0 8px 20px -8px rgba(10,37,64,0.06);
+            --transition-default: all 0.2s ease;
+        }
+
+        body {
+            background-color: var(--gray-light);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-body);
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            height: 100vh;
+            background: var(--primary-dark);
+            color: white;
+            position: fixed;
+            width: var(--sidebar-width);
+            padding: 20px 15px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 35px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            text-decoration: none;
+            padding-left: 5px;
+            letter-spacing: 0.02em;
+        }
+
+        .sidebar-brand i {
+            color: var(--accent-gold);
+            font-size: 1.5rem;
+        }
+
+        .nav-link {
+            padding: 14px 15px;
+            color: #b0c4de;
+            border-radius: 14px;
+            margin-bottom: 5px;
+            transition: var(--transition-default);
+            font-weight: 500;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            outline: none;
+        }
+
+        .nav-link:hover,
+        .nav-link:focus-visible {
+            color: white;
+            background-color: rgba(255,255,255,0.05);
+            border-left-color: var(--accent-gold);
+        }
+
+        .nav-link.active {
+            background: var(--primary-soft);
+            color: white;
+            border-left-color: var(--accent-gold);
+            box-shadow: 0 4px 12px rgba(10,37,64,0.3);
+        }
+
+        .nav-link.active i {
+            color: var(--accent-gold);
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+            color: var(--accent-gold);
+            font-size: 1.1rem;
+        }
+
+        /* Badge do chat */
+        #chat-badge {
+            font-size: 0.7rem;
+            padding: 0.25em 0.6em;
+            border-radius: 20px;
+            margin-left: auto;
+            background-color: #dc3545;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Botão reset */
+        .btn-reset {
+            color: #f28b82 !important;
+            background: rgba(255,255,255,0.02);
+            border-radius: 14px;
+            border: none;
+            padding: 12px 15px;
+            font-weight: 500;
+            transition: var(--transition-default);
+        }
+        .btn-reset:hover {
+            background: rgba(255,255,255,0.1);
+            color: #ff9f9a !important;
+        }
+
+        /* Botão hambúrguer para mobile */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1100;
+            background: var(--primary-dark);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+        }
+        .menu-toggle i {
+            font-size: 1.5rem;
+            color: var(--accent-gold);
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            backdrop-filter: blur(2px);
+        }
+
+        /* ===== CONTEÚDO PRINCIPAL ===== */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 0;
+            min-height: 100vh;
+            position: relative;
+            background: var(--gray-light);
+            transition: margin-left 0.3s ease;
+        }
+
+        #iframe-loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            background: rgba(255,255,255,0.9);
+            padding: 20px;
+            border-radius: 60px;
+            box-shadow: var(--shadow-sm);
+            display: none;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+            transition: opacity 0.3s;
+        }
+        .fa-spinner {
+            color: var(--accent-gold);
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .iframe-error {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 2rem;
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            display: none;
+            z-index: 20;
+            border: 1px solid #f8d7da;
+        }
+        .iframe-error i {
+            font-size: 3rem;
+            color: #dc3545;
+            margin-bottom: 1rem;
+        }
+        .iframe-error p {
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+        .iframe-error button {
+            background: var(--primary-dark);
+            color: white;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 600;
+        }
+
+        #content-frame {
+            width: 100%;
+            height: 100vh;
+            border: none;
+            background: white;
+            display: block;
+            transition: opacity 0.3s ease;
+            opacity: 1;
+        }
+        #content-frame.fade-out {
+            opacity: 0.5;
+        }
+
+        .connection-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 6px 15px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-sm);
+            z-index: 1100;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.3s;
+        }
+        .connection-status.offline {
+            background: #dc3545;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 20px;
+            font-size: 0.7rem;
+            text-align: center;
+            color: #5f7a99;
+        }
+        .sidebar-footer a {
+            color: var(--accent-gold);
+            text-decoration: none;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 260px;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .menu-toggle {
+                display: flex;
+            }
+            .sidebar-overlay {
+                display: block;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Botão hambúrguer mobile -->
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
+        <i class="fas fa-bars" aria-hidden="true"></i>
+    </button>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar" aria-label="Menu principal">
+        <a href="index.html" class="sidebar-brand" aria-label="Página inicial">
+            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+            <span>SPEEDSIGNS</span>
+        </a>
+
+        <div class="d-flex flex-column gap-1 flex-grow-1" role="list">
+            <a href="dashboard.html" class="nav-link" target="content-frame" role="listitem" aria-current="false">
+                <i class="fa-solid fa-chart-simple" aria-hidden="true"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="novaos.html" class="nav-link" target="content-frame" role="listitem">
+                <i class="fa-solid fa-circle-plus" aria-hidden="true"></i>
+                <span>Nova O.S.</span>
+            </a>
+            <a href="orçamento.html" class="nav-link" target="content-frame" role="listitem">
+                <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
+                <span>Novo Orçamento</span>
+            </a>
+            <a href="relatorio.html" class="nav-link" target="content-frame" role="listitem">
+                <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+                <span>Relatórios</span>
+            </a>
+            <a href="artes.html" class="nav-link" target="content-frame" role="listitem">
+                <i class="fa-solid fa-paint-brush" aria-hidden="true"></i>
+                <span>Artes</span>
+            </a>
+            <a href="calculadora.html" class="nav-link" target="content-frame" role="listitem">
+                <i class="fa-solid fa-calculator" aria-hidden="true"></i>
+                <span>Calculadora de Materiais</span>
+            </a>
+            <a href="chatequipe.html" class="nav-link" target="content-frame" role="listitem" id="chatLink">
+                <i class="fa-solid fa-comments" aria-hidden="true"></i>
+                <span>Chat da Equipe</span>
+                <span id="chat-badge" class="badge bg-danger ms-auto" style="display: none;" aria-label="Mensagens não lidas">0</span>
+            </a>
+        </div>
+
+        <div class="sidebar-footer">
+            <div>
+                <i class="fa-regular fa-circle-question" style="color: var(--accent-gold);" aria-hidden="true"></i>
+                <span> v2.0 • <a href="#" aria-label="Ajuda">Ajuda</a></span>
+            </div>
+        </div>
+
+        <div class="mt-3 pb-2">
+            <button onclick="limparDados()" class="btn btn-link nav-link btn-reset w-100 text-start px-3 text-decoration-none" aria-label="Resetar todos os dados">
+                <i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i>
+                <span>Resetar dados</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div id="iframe-loader" role="status" aria-label="Carregando conteúdo">
+            <i class="fas fa-spinner fa-spin fa-2x" aria-hidden="true"></i>
+        </div>
+
+        <div id="iframe-error" class="iframe-error" role="alert">
+            <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+            <p>Não foi possível carregar a página.</p>
+            <button onclick="reloadIframe()">Tentar novamente</button>
+        </div>
+
+        <div id="connection-status" class="connection-status" role="status" aria-live="polite">
+            <i class="fas fa-wifi" aria-hidden="true"></i> <span>Online</span>
+        </div>
+
+        <iframe id="content-frame" name="content-frame" src="dashboard.html" title="Conteúdo principal"></iframe>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        (function() {
+            'use strict';
+
+            // Elementos principais
+            const frame = document.getElementById('content-frame');
+            const loader = document.getElementById('iframe-loader');
+            const errorDiv = document.getElementById('iframe-error');
+            const links = document.querySelectorAll('.nav-link[target="content-frame"]');
+            const sidebar = document.getElementById('sidebar');
+            const menuToggle = document.getElementById('menuToggle');
+            const overlay = document.getElementById('sidebarOverlay');
+            const chatLink = document.getElementById('chatLink');
+            const chatBadge = document.getElementById('chat-badge');
+
+            // ========== LÓGICA REAL DO BADGE DO CHAT ==========
+            const CHAT_STORAGE_KEY = 'chatUnread';
+
+            // Inicializa o contador de mensagens não lidas
+            function getChatUnread() {
+                const stored = localStorage.getItem(CHAT_STORAGE_KEY);
+                return stored ? parseInt(stored, 10) : 0;
+            }
+
+            function setChatUnread(value) {
+                localStorage.setItem(CHAT_STORAGE_KEY, value);
+                // Dispara evento para outras abas (já é automático, mas vamos forçar atualização)
+                updateBadgeFromValue(value);
+            }
+
+            function updateBadgeFromValue(count) {
+                if (count > 0) {
+                    chatBadge.style.display = 'inline-block';
+                    chatBadge.innerText = count;
+                    chatBadge.setAttribute('aria-label', `${count} mensagens não lidas`);
+                } else {
+                    chatBadge.style.display = 'none';
+                    chatBadge.setAttribute('aria-label', 'Nenhuma mensagem não lida');
+                }
+            }
+
+            // Atualiza o badge com base no localStorage
+            function updateBadge() {
+                const unread = getChatUnread();
+                updateBadgeFromValue(unread);
+            }
+
+            // Marca mensagens como lidas (zera contador)
+            function markChatAsRead() {
+                setChatUnread(0);
+            }
+
+            // Simula recebimento de nova mensagem (incrementa contador)
+            function receiveNewMessage() {
+                const current = getChatUnread();
+                setChatUnread(current + 1);
+            }
+
+            // Adiciona evento de clique ao link do chat para zerar badge
+            chatLink.addEventListener('click', (e) => {
+                // Marca como lido ao clicar (antes de navegar)
+                markChatAsRead();
+                // O resto da navegação é feito pelo sistema de links (mais abaixo)
+            });
+
+            // Simula novas mensagens a cada 2 minutos (120000 ms)
+            setInterval(() => {
+                receiveNewMessage();
+            }, 120000); // 2 minutos
+
+            // Sincroniza entre abas
+            window.addEventListener('storage', (event) => {
+                if (event.key === CHAT_STORAGE_KEY) {
+                    updateBadge();
+                }
+            });
+
+            // Inicializa badge
+            updateBadge();
+
+            // ========== FUNÇÕES AUXILIARES ==========
+
+            function updateActiveLink(src) {
+                let currentPath = src || frame.contentWindow.location.pathname;
+                const fileName = currentPath.split('/').pop();
+                links.forEach(link => {
+                    const href = link.getAttribute('href');
+                    link.classList.remove('active');
+                    link.setAttribute('aria-current', 'false');
+                    if (href === fileName) {
+                        link.classList.add('active');
+                        link.setAttribute('aria-current', 'page');
+                    }
+                });
+            }
+
+            function showLoader() {
+                loader.style.display = 'block';
+                errorDiv.style.display = 'none';
+                frame.classList.add('fade-out');
+
+                clearTimeout(window.loaderTimeout);
+                window.loaderTimeout = setTimeout(() => {
+                    if (loader.style.display === 'block') {
+                        hideLoader();
+                        errorDiv.style.display = 'block';
+                    }
+                }, 8000);
+            }
+
+            function hideLoader() {
+                loader.style.display = 'none';
+                frame.classList.remove('fade-out');
+                clearTimeout(window.loaderTimeout);
+            }
+
+            window.reloadIframe = function() {
+                errorDiv.style.display = 'none';
+                frame.src = frame.src;
+                showLoader();
+            };
+
+            // ========== NAVEGAÇÃO COM HISTÓRICO ==========
+            function navigateTo(href) {
+                if (!href) return;
+                showLoader();
+                frame.src = href;
+                history.pushState({ page: href }, '', '#' + href);
+                updateActiveLink(href);
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('open');
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                    overlay.style.display = 'none';
+                }
+            }
+
+            links.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const href = link.getAttribute('href');
+                    navigateTo(href);
+                });
+            });
+
+            window.addEventListener('popstate', (event) => {
+                const hash = window.location.hash.substring(1);
+                if (hash) {
+                    frame.src = hash;
+                    showLoader();
+                    updateActiveLink(hash);
+                } else {
+                    frame.src = 'dashboard.html';
+                    showLoader();
+                    updateActiveLink('dashboard.html');
+                }
+            });
+
+            frame.addEventListener('load', () => {
+                hideLoader();
+                errorDiv.style.display = 'none';
+                try {
+                    const iframeSrc = frame.contentWindow.location.pathname.split('/').pop();
+                    updateActiveLink(iframeSrc);
+                    if (window.location.hash.substring(1) !== iframeSrc) {
+                        history.replaceState({ page: iframeSrc }, '', '#' + iframeSrc);
+                    }
+                } catch (e) {
+                    console.warn('Não foi possível ler a origem do iframe');
+                }
+            });
+
+            frame.addEventListener('error', () => {
+                hideLoader();
+                errorDiv.style.display = 'block';
+            });
+
+            // ========== PRÉ-CARREGAMENTO AO HOVER ==========
+            links.forEach(link => {
+                link.addEventListener('mouseenter', () => {
+                    const href = link.getAttribute('href');
+                    if (href) {
+                        const prefetchLink = document.createElement('link');
+                        prefetchLink.rel = 'prefetch';
+                        prefetchLink.href = href;
+                        document.head.appendChild(prefetchLink);
+                    }
+                });
+            });
+
+            // ========== MENU RESPONSIVO ==========
+            function toggleMenu(open) {
+                if (open) {
+                    sidebar.classList.add('open');
+                    menuToggle.setAttribute('aria-expanded', 'true');
+                    overlay.style.display = 'block';
+                } else {
+                    sidebar.classList.remove('open');
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                    overlay.style.display = 'none';
+                }
+            }
+
+            menuToggle.addEventListener('click', () => {
+                const isOpen = sidebar.classList.contains('open');
+                toggleMenu(!isOpen);
+            });
+
+            overlay.addEventListener('click', () => {
+                toggleMenu(false);
+            });
+
+            window.addEventListener('resize', () => {
+                if (window.innerWidth > 768) {
+                    sidebar.classList.remove('open');
+                    overlay.style.display = 'none';
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                }
+            });
+
+            // ========== INDICADOR DE CONEXÃO ==========
+            function atualizarConexao() {
+                const statusDiv = document.getElementById('connection-status');
+                if (navigator.onLine) {
+                    statusDiv.className = 'connection-status';
+                    statusDiv.innerHTML = '<i class="fas fa-wifi" aria-hidden="true"></i> <span>Online</span>';
+                } else {
+                    statusDiv.className = 'connection-status offline';
+                    statusDiv.innerHTML = '<i class="fas fa-exclamation-triangle" aria-hidden="true"></i> <span>Offline</span>';
+                }
+            }
+            window.addEventListener('online', atualizarConexao);
+            window.addEventListener('offline', atualizarConexao);
+            atualizarConexao();
+
+            // ========== RESET DE DADOS ==========
+            window.limparDados = function() {
+                Swal.fire({
+                    title: 'Apagar todos os dados?',
+                    text: 'Esta ação não pode ser desfeita. Todos os registros serão removidos.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#0a2540',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Sim, resetar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        localStorage.clear();
+                        Swal.fire('Resetado!', 'Todos os dados foram apagados.', 'success').then(() => {
+                            window.location.reload();
+                        });
+                    }
+                });
+            };
+
+            // ========== TOOLTIPS NO MOBILE ==========
+            function initTooltips() {
+                if (window.innerWidth <= 768) {
+                    document.querySelectorAll('.nav-link').forEach(el => {
+                        new bootstrap.Tooltip(el, {
+                            placement: 'right',
+                            title: el.querySelector('span')?.innerText || el.getAttribute('title')
+                        });
+                    });
+                }
+            }
+            initTooltips();
+            window.addEventListener('resize', initTooltips);
+
+            // ========== INICIALIZAÇÃO ==========
+            const initialHash = window.location.hash.substring(1);
+            if (initialHash) {
+                frame.src = initialHash;
+                updateActiveLink(initialHash);
+            } else {
+                updateActiveLink('dashboard.html');
+            }
+        })();
+    </script>
+
+    <!-- Service Worker para PWA -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js').then(reg => {
+                    console.log('Service Worker registrado:', reg.scope);
+                }).catch(err => {
+                    console.log('Falha no Service Worker:', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>

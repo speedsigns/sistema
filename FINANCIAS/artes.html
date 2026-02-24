@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>SPEED ARTS | Dashboard Designer</title>
+
+    <!-- Bootstrap 5 + Font Awesome 6 + Google Fonts -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* ========== VARIÁVEIS - IDENTIDADE VISUAL ========== */
+        :root {
+            --primary-dark: #0a2540;
+            --primary-soft: #1e3a5f;
+            --accent-gold: #d4af37;
+            --accent-soft: #f8f3e0;
+            --gray-light: #f9fcff;
+            --border-light: #e2eaf2;
+            --text-body: #2d3e50;
+            --text-muted: #5f7a99;
+            --radius-card: 24px;
+            --radius-field: 12px;
+            --shadow-sm: 0 8px 20px -8px rgba(10,37,64,0.06);
+            --shadow-hover: 0 16px 28px -12px rgba(10,37,64,0.12);
+            --bg-body: #f3f7fc;
+            --bg-card: white;
+            --text-light: #ffffff;
+        }
+
+        /* Tema escuro */
+        body.dark-mode {
+            --primary-dark: #1e2e3f;
+            --primary-soft: #2c3e50;
+            --accent-gold: #e6c200;
+            --accent-soft: #3a3a3a;
+            --gray-light: #121212;
+            --border-light: #2a2a2a;
+            --text-body: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --text-light: #f1f5f9;
+            --shadow-sm: 0 8px 20px -8px rgba(0,0,0,0.5);
+            --shadow-hover: 0 16px 28px -12px rgba(0,0,0,0.7);
+        }
+
+        * {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        body {
+            background: var(--bg-body);
+            padding: 1.5rem 1rem;
+            min-height: 100vh;
+            color: var(--text-body);
+        }
+
+        /* ========== CARDS E CONTAINERS ========== */
+        .card-elegant {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            padding: 1.5rem 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: box-shadow 0.2s ease, background 0.2s;
+            height: 100%;
+        }
+
+        .card-elegant:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            gap: 0.8rem;
+        }
+
+        .brand-badge {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-soft) 100%);
+            color: white;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            letter-spacing: 0.02em;
+            box-shadow: 0 4px 10px rgba(10,37,64,0.12);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-badge i {
+            color: var(--accent-gold);
+            font-size: 0.9rem;
+        }
+
+        .date-chip {
+            background: var(--bg-card);
+            border-radius: 30px;
+            padding: 0.3rem 1.2rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-body);
+            border: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Botão de tema */
+        .theme-toggle {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 40px;
+            padding: 0.25rem 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            color: var(--text-body);
+        }
+
+        /* ========== ESTATÍSTICAS ========== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 18px;
+            padding: 1rem 1.2rem;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 2px 8px rgba(0,20,40,0.02);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+            height: 100%;
+            position: relative;
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent-gold);
+        }
+
+        .stat-info h4 {
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.03em;
+            margin-bottom: 0.2rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-info span {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-body);
+            line-height: 1.1;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(212, 175, 55, 0.08);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-gold);
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        /* Meta mensal */
+        .meta-progress {
+            background: var(--bg-card);
+            border-radius: 18px;
+            padding: 1rem;
+            border: 1px solid var(--border-light);
+            margin-top: 1rem;
+        }
+
+        .progress-bar-gold {
+            background: var(--accent-gold);
+        }
+
+        /* ========== FORMULÁRIO ========== */
+        .form-cadastro {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            margin-bottom: 1.8rem;
+        }
+
+        .form-cadastro h6 {
+            color: var(--text-body);
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 0.01em;
+            margin-bottom: 1.2rem;
+        }
+
+        .form-control, .form-select {
+            border-radius: var(--radius-field);
+            border: 1.5px solid var(--border-light);
+            padding: 0.6rem 1rem;
+            font-size: 0.85rem;
+            color: var(--text-body);
+            transition: all 0.15s;
+            background: var(--bg-card);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
+            outline: none;
+        }
+
+        .btn-registrar {
+            background: var(--primary-dark);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 0.6rem 2rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+            letter-spacing: 0.03em;
+            transition: all 0.15s;
+            border: 1px solid transparent;
+        }
+
+        .btn-registrar:hover {
+            background: var(--primary-soft);
+            color: white;
+            box-shadow: 0 8px 16px rgba(10,37,64,0.12);
+        }
+
+        /* ========== GRÁFICO E LISTA ========== */
+        .chart-filter-btn {
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            border: 1.5px solid var(--border-light);
+            background: var(--bg-card);
+            color: var(--text-muted);
+            transition: all 0.15s;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+        }
+
+        .chart-filter-btn:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent-gold);
+            color: var(--primary-dark);
+        }
+
+        .chart-filter-btn.active {
+            background: var(--primary-dark);
+            color: white;
+            border-color: var(--primary-dark);
+        }
+
+        .recent-item {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            transition: background 0.2s, opacity 0.2s;
+        }
+
+        .recent-item:last-child {
+            border-bottom: none;
+        }
+
+        .recent-item.fade-out {
+            opacity: 0.5;
+            background: rgba(212,175,55,0.05);
+        }
+
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .badge-pago {
+            background: #ebf7eb;
+            color: #136b4a;
+            border-color: #c8e6c8;
+        }
+        .badge-pendente {
+            background: #fff7e6;
+            color: #996e00;
+            border-color: #ffe0a3;
+        }
+        .badge-parcial {
+            background: #fef3d9;
+            color: #7a6500;
+            border-color: #dacba4;
+        }
+        .badge-cancelado {
+            background: #fee9e7;
+            color: #a12b2b;
+            border-color: #fbc2c2;
+            text-decoration: line-through;
+        }
+
+        body.dark-mode .badge-pago {
+            background: #1e3a2a;
+            color: #a5d6a5;
+            border-color: #2e7d32;
+        }
+        body.dark-mode .badge-pendente {
+            background: #4a3a1e;
+            color: #ffd966;
+            border-color: #b68b40;
+        }
+        body.dark-mode .badge-parcial {
+            background: #4a4a1e;
+            color: #ffe082;
+            border-color: #b0a04b;
+        }
+        body.dark-mode .badge-cancelado {
+            background: #4a1e1e;
+            color: #f28b82;
+            border-color: #c62828;
+        }
+
+        .btn-outline-gold {
+            border: 1.5px solid var(--accent-gold);
+            background: transparent;
+            color: var(--text-body);
+            border-radius: 30px;
+            padding: 0.4rem 1.2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all 0.15s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-outline-gold:hover {
+            background: var(--accent-soft);
+            border-color: #b89e5c;
+            color: var(--primary-dark);
+        }
+
+        .btn-delete, .btn-edit {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            transition: color 0.15s;
+            padding: 0 6px;
+        }
+
+        .btn-delete:hover { color: #c0392b; }
+        .btn-edit:hover { color: var(--accent-gold); }
+
+        /* Modal edição */
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            border: 1px solid var(--border-light);
+        }
+
+        .modal-header, .modal-footer {
+            border-color: var(--border-light);
+        }
+
+        /* Tooltips */
+        [data-tooltip] {
+            position: relative;
+            cursor: help;
+        }
+        [data-tooltip]:hover:after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 130%;
+            left: 0;
+            background: var(--primary-dark);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        /* Salvo indicador */
+        .saved-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--primary-dark);
+            color: white;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-hover);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        .saved-indicator.show { opacity: 1; }
+
+        /* Responsividade */
+        @media (max-width: 992px) {
+            .stats-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+            .stat-info span { font-size: 1rem; }
+        }
+        @media (max-width: 768px) {
+            body { padding: 1rem 0.8rem; }
+            .brand-badge { font-size: 0.75rem; }
+            .date-chip { font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- INDICADOR DE SALVO -->
+    <div id="savedIndicator" class="saved-indicator">
+        <i class="fas fa-check-circle" style="color: var(--accent-gold);"></i> Dados salvos
+    </div>
+
+    <!-- ========== CABEÇALHO ========== -->
+    <div class="page-header">
+        <div class="d-flex align-items-center gap-2">
+            <span class="brand-badge">
+                <i class="fas fa-paint-brush"></i> Dashboard • Speed Arts
+            </span>
+            <!-- Toggle tema -->
+            <div class="theme-toggle" id="themeToggle">
+                <i class="fas fa-sun"></i>
+                <i class="fas fa-moon"></i>
+                <span style="font-size:0.7rem;">Tema</span>
+            </div>
+        </div>
+        <div class="d-flex gap-2 align-items-center flex-wrap">
+            <div class="date-chip">
+                <i class="fas fa-calendar-alt" style="color: var(--accent-gold);"></i>
+                <span id="currentDate"></span>
+            </div>
+            <!-- Dropdown de exportar/importar -->
+            <div class="dropdown">
+                <button class="btn btn-outline-gold dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="fas fa-database"></i> Dados
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end" style="background: var(--bg-card); border-color: var(--border-light);">
+                    <li><a class="dropdown-item" href="#" onclick="exportarCSV()"><i class="fas fa-file-csv"></i> Exportar CSV</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="exportarJSON()"><i class="fas fa-file-code"></i> Exportar JSON</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="document.getElementById('importFile').click()"><i class="fas fa-file-import"></i> Importar JSON</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="#" onclick="imprimirRelatorio()"><i class="fas fa-print"></i> Imprimir relatório</a></li>
+                </ul>
+            </div>
+            <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importarJSON(event)">
+        </div>
+    </div>
+
+    <!-- ========== ESTATÍSTICAS AVANÇADAS ========== -->
+    <div class="stats-grid">
+        <div class="stat-card" data-tooltip="Soma de todas as obras não canceladas">
+            <div class="stat-info">
+                <h4>Receita total <i class="fas fa-info-circle"></i></h4>
+                <span id="total-revenue">R$ 0,00</span>
+            </div>
+            <div class="stat-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+        </div>
+        <div class="stat-card" data-tooltip="Valor já recebido (pagamentos)">
+            <div class="stat-info">
+                <h4>Total recebido <i class="fas fa-info-circle"></i></h4>
+                <span id="total-received">R$ 0,00</span>
+            </div>
+            <div class="stat-icon"><i class="fas fa-coins"></i></div>
+        </div>
+        <div class="stat-card" data-tooltip="Valor a receber (pendente + restante parcial)">
+            <div class="stat-info">
+                <h4>A receber <i class="fas fa-info-circle"></i></h4>
+                <span id="total-to-receive">R$ 0,00</span>
+            </div>
+            <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+        </div>
+        <div class="stat-card" data-tooltip="Total de obras registradas">
+            <div class="stat-info">
+                <h4>Total de obras</h4>
+                <span id="total-os">0</span>
+            </div>
+            <div class="stat-icon"><i class="fas fa-palette"></i></div>
+        </div>
+        <div class="stat-card" data-tooltip="Média por obra (não canceladas)">
+            <div class="stat-info">
+                <h4>Ticket médio <i class="fas fa-info-circle"></i></h4>
+                <span id="avg-ticket">R$ 0,00</span>
+            </div>
+            <div class="stat-icon"><i class="fas fa-chart-pie"></i></div>
+        </div>
+    </div>
+
+    <!-- ========== META MENSAL ========== -->
+    <div class="meta-progress">
+        <div class="d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold mb-0" style="color: var(--text-body);"><i class="fas fa-bullseye me-1" style="color: var(--accent-gold);"></i> Meta mensal</h6>
+            <div class="d-flex align-items-center gap-2">
+                <input type="number" id="metaValor" class="form-control form-control-sm" style="width:120px;" placeholder="R$ 0,00" step="100" min="0">
+                <button class="btn-registrar" style="padding:0.3rem 1rem;" onclick="definirMeta()">Definir</button>
+            </div>
+        </div>
+        <div class="mt-2">
+            <div class="d-flex justify-content-between small">
+                <span id="metaAtual">Meta: R$ 0,00</span>
+                <span id="progressoMeta">0%</span>
+            </div>
+            <div class="progress mt-1" style="height: 10px; background: var(--border-light);">
+                <div id="barraMeta" class="progress-bar progress-bar-gold" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== FORMULÁRIO PARA REGISTRAR NOVA ARTE ========== -->
+    <div class="form-cadastro">
+        <h6><i class="fas fa-plus-circle me-1" style="color: var(--accent-gold);"></i> Registrar nova obra</h6>
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label fw-semibold text-muted small">DESCRIÇÃO *</label>
+                <input type="text" id="descricao" class="form-control" placeholder="Ex: Identidade Visual" autocomplete="off">
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label fw-semibold text-muted small">CLIENTE *</label>
+                <input type="text" id="cliente" class="form-control" placeholder="Ex: Nome do Cliente" autocomplete="off">
+            </div>
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label fw-semibold text-muted small">VALOR (R$) *</label>
+                <input type="number" id="valor" class="form-control" placeholder="0,00" step="0.01" min="0.01">
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <label class="form-label fw-semibold text-muted small">DATA *</label>
+                <input type="date" id="data" class="form-control">
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <label class="form-label fw-semibold text-muted small">CATEGORIA</label>
+                <select id="categoria" class="form-select">
+                    <option value="Ilustração">🎨 Ilustração</option>
+                    <option value="Logotipo">🖌️ Logotipo</option>
+                    <option value="Identidade Visual">📐 Identidade Visual</option>
+                    <option value="Social Media">📱 Social Media</option>
+                    <option value="Outros">✨ Outros</option>
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <label class="form-label fw-semibold text-muted small">STATUS</label>
+                <select id="status" class="form-select" onchange="toggleParcialFields()">
+                    <option value="Pago">💚 Pago</option>
+                    <option value="Pendente" selected>⏳ Pendente</option>
+                    <option value="Pago Parcial">🟡 Parcial</option>
+                    <option value="Cancelado">🚫 Cancelado</option>
+                </select>
+            </div>
+            <div class="col-lg-1 col-md-12">
+                <button class="btn-registrar w-100" onclick="registrarArte()">
+                    <i class="fas fa-plus-circle me-1"></i> Add
+                </button>
+            </div>
+        </div>
+        <!-- Campos extras para pagamento parcial -->
+        <div class="row g-3 mt-2" id="parcialFields" style="display: none;">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold text-muted small">VALOR RECEBIDO</label>
+                <input type="number" id="valorPago" class="form-control" placeholder="0,00" step="0.01" min="0">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold text-muted small">VALOR RESTANTE</label>
+                <input type="number" id="valorRestante" class="form-control" placeholder="0,00" step="0.01" min="0" readonly>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold text-muted small">CLIENTE (opcional)</label>
+                <input type="text" id="cliente" class="form-control" placeholder="Nome">
+            </div>
+        </div>
+        <!-- Link para upload de imagem -->
+        <div class="row mt-2">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold text-muted small">IMAGEM (URL ou upload)</label>
+                <div class="d-flex gap-2">
+                    <input type="text" id="imagemUrl" class="form-control" placeholder="https://...">
+                    <input type="file" id="imagemUpload" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
+                    <button class="btn-outline-gold" style="padding:0.4rem 1rem;" onclick="document.getElementById('imagemUpload').click()"><i class="fas fa-upload"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== GRÁFICO E DISTRIBUIÇÃO ========== -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card-elegant d-flex flex-column">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0" style="color: var(--text-body);">
+                        <i class="fas fa-chart-line me-1" style="color: var(--accent-gold);"></i> Evolução Financeira
+                    </h6>
+                    <div class="d-flex gap-1 bg-light p-1 rounded-pill">
+                        <button class="btn chart-filter-btn" onclick="atualizarGrafico('7d', this)">7 Dias</button>
+                        <button class="btn chart-filter-btn active" onclick="atualizarGrafico('mes', this)">Mês</button>
+                        <button class="btn chart-filter-btn" onclick="atualizarGrafico('3m', this)">3 Meses</button>
+                        <button class="btn chart-filter-btn" onclick="atualizarGrafico('6m', this)">6 Meses</button>
+                    </div>
+                </div>
+                <div style="height: 280px; width: 100%;">
+                    <canvas id="financeChart"></canvas>
+                </div>
+                <!-- Comparativo -->
+                <div class="mt-2 text-end">
+                    <button class="btn chart-filter-btn" onclick="toggleComparativo()" id="btnComparar">
+                        <i class="fas fa-chart-bar"></i> Comparar período anterior
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card-elegant d-flex flex-column h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0" style="color: var(--text-body);">
+                        <i class="fas fa-chart-pie me-1" style="color: var(--accent-gold);"></i> Status das obras
+                    </h6>
+                    <span class="badge-status" style="background: var(--accent-soft); color: var(--primary-dark);">
+                        <i class="fas fa-paint-brush"></i> <span id="total-artes-records">0</span> itens
+                    </span>
+                </div>
+                <div style="height: 200px;">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== LISTA DE ÚLTIMAS OBRAS E FILTROS ========== -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card-elegant">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0" style="color: var(--text-body);">
+                        <i class="fas fa-clock me-1" style="color: var(--accent-gold);"></i> Todas as obras
+                    </h6>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <input type="text" id="searchInput" class="form-control form-control-sm" style="width:200px;" placeholder="Buscar descrição/cliente" onkeyup="filtrarObras()">
+                        <select id="statusFilter" class="form-select form-select-sm" style="width:150px;" onchange="filtrarObras()">
+                            <option value="todos">Todos os status</option>
+                            <option value="Pago">Pago</option>
+                            <option value="Pendente">Pendente</option>
+                            <option value="Pago Parcial">Parcial</option>
+                            <option value="Cancelado">Cancelado</option>
+                        </select>
+                        <button class="btn-outline-gold" onclick="exportarCSV()"><i class="fas fa-download"></i> CSV</button>
+                    </div>
+                </div>
+                <div style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-hover align-middle" style="font-size: 0.8rem;">
+                        <thead style="color: var(--text-muted); border-bottom: 1px solid var(--border-light);">
+                            <tr>
+                                <th>Protocolo</th>
+                                <th>Descrição</th>
+                                <th>Cliente</th>
+                                <th>Categoria</th>
+                                <th>Data</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaObrasBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE EDIÇÃO -->
+    <div class="modal fade" id="editarModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header" style="border-bottom-color: var(--border-light);">
+                    <h5 class="modal-title" style="color: var(--text-body);"><i class="fas fa-edit me-2" style="color: var(--accent-gold);"></i>Editar obra</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editId">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small">Descrição</label>
+                            <input type="text" id="editDescricao" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small">Cliente</label>
+                            <input type="text" id="editCliente" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small">Valor</label>
+                            <input type="number" id="editValor" class="form-control" step="0.01">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small">Data</label>
+                            <input type="date" id="editData" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small">Categoria</label>
+                            <select id="editCategoria" class="form-select"></select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small">Status</label>
+                            <select id="editStatus" class="form-select" onchange="toggleEditParcial()">
+                                <option value="Pago">Pago</option>
+                                <option value="Pendente">Pendente</option>
+                                <option value="Pago Parcial">Pago Parcial</option>
+                                <option value="Cancelado">Cancelado</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4" id="editParcialValorPagoGroup" style="display:none;">
+                            <label class="form-label small">Valor recebido</label>
+                            <input type="number" id="editValorPago" class="form-control" step="0.01" min="0">
+                        </div>
+                        <div class="col-md-4" id="editParcialValorRestanteGroup" style="display:none;">
+                            <label class="form-label small">Valor restante</label>
+                            <input type="number" id="editValorRestante" class="form-control" step="0.01" min="0" readonly>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label small">Imagem URL</label>
+                            <input type="text" id="editImagemUrl" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-gold" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn-registrar" onclick="salvarEdicao()">Salvar alterações</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        // ========== CLASSE DE CONTROLE (ArtController) ==========
+        class ArtController {
+            constructor() {
+                this.storageKey = 'artesData';
+                this.metaKey = 'metaMensal';
+                this.artes = this.carregar();
+                this.meta = parseFloat(localStorage.getItem(this.metaKey)) || 0;
+            }
+
+            carregar() {
+                return JSON.parse(localStorage.getItem(this.storageKey)) || [];
+            }
+
+            salvar() {
+                localStorage.setItem(this.storageKey, JSON.stringify(this.artes));
+                this.dispararEvento();
+                mostrarSalvo();
+            }
+
+            dispararEvento() {
+                window.dispatchEvent(new CustomEvent('artes:update', { detail: this.artes }));
+            }
+
+            getAll() { return this.artes; }
+
+            getById(id) { return this.artes.find(a => a.id == id); }
+
+            add(arte) {
+                arte.id = Date.now();
+                arte.protocolo = `ART-${String(this.artes.length + 1).padStart(3, '0')}`;
+                if (!arte.categoria) arte.categoria = 'Outros';
+                if (!arte.cliente) arte.cliente = '---';
+                if (!arte.imagem) arte.imagem = '';
+                this.artes.push(arte);
+                this.salvar();
+                return arte;
+            }
+
+            update(id, novosDados) {
+                const index = this.artes.findIndex(a => a.id == id);
+                if (index !== -1) {
+                    this.artes[index] = { ...this.artes[index], ...novosDados };
+                    this.salvar();
+                }
+            }
+
+            delete(id) {
+                this.artes = this.artes.filter(a => a.id != id);
+                this.salvar();
+            }
+
+            clearAll() {
+                this.artes = [];
+                this.salvar();
+            }
+
+            getStats() {
+                let receitaTotal = 0, totalRecebido = 0, totalAReceber = 0, countNaoCancelados = 0;
+                this.artes.forEach(t => {
+                    if (t.status !== 'Cancelado') {
+                        receitaTotal += t.valor || 0;
+                        countNaoCancelados++;
+                        if (t.status === 'Pago') {
+                            totalRecebido += t.valor || 0;
+                        } else if (t.status === 'Pago Parcial') {
+                            totalRecebido += t.valorPago || 0;
+                            totalAReceber += t.valorRestante || 0;
+                        } else if (t.status === 'Pendente') {
+                            totalAReceber += t.valor || 0;
+                        }
+                    }
+                });
+                const ticketMedio = countNaoCancelados > 0 ? receitaTotal / countNaoCancelados : 0;
+                return { receitaTotal, totalRecebido, totalAReceber, totalObras: this.artes.length, ticketMedio, countNaoCancelados };
+            }
+
+            // Meta
+            setMeta(valor) {
+                this.meta = valor;
+                localStorage.setItem(this.metaKey, valor);
+            }
+            getMeta() { return this.meta; }
+
+            // Filtros
+            filtrar(busca = '', status = 'todos') {
+                return this.artes.filter(arte => {
+                    const matchBusca = arte.descricao.toLowerCase().includes(busca.toLowerCase()) || arte.cliente.toLowerCase().includes(busca.toLowerCase());
+                    const matchStatus = status === 'todos' ? true : arte.status === status;
+                    return matchBusca && matchStatus;
+                });
+            }
+        }
+
+        // Instância global
+        const artController = new ArtController();
+
+        // ========== VARIÁVEIS GLOBAIS ==========
+        let chartInstance = null;
+        let statusChartInstance = null;
+        let modoComparativo = false;
+        let periodoComparativo = 'mes';
+
+        // ========== FORMATAÇÃO ==========
+        function formatMoeda(valor) {
+            return parseFloat(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function formatDataBR(dataStr) {
+            if (!dataStr) return '';
+            const [ano, mes, dia] = dataStr.split('-');
+            return `${dia}/${mes}/${ano}`;
+        }
+
+        // ========== NOTIFICAÇÃO DE SALVO ==========
+        function mostrarSalvo() {
+            const el = document.getElementById('savedIndicator');
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 2000);
+        }
+
+        // ========== TOGGLE TEMA ==========
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDark);
+            atualizarGrafico(periodoComparativo, document.querySelector('.chart-filter-btn.active'));
+            atualizarGraficoStatus();
+        });
+
+        // Carregar tema salvo
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+        }
+
+        // ========== TOGGLE CAMPOS PARCIAIS ==========
+        window.toggleParcialFields = function() {
+            const status = document.getElementById('status').value;
+            const parcialFields = document.getElementById('parcialFields');
+            if (status === 'Pago Parcial') {
+                parcialFields.style.display = 'flex';
+                // cálculo automático do restante
+                const valor = parseFloat(document.getElementById('valor').value) || 0;
+                const valorPago = parseFloat(document.getElementById('valorPago').value) || 0;
+                document.getElementById('valorRestante').value = (valor - valorPago).toFixed(2);
+            } else {
+                parcialFields.style.display = 'none';
+            }
+        };
+
+        // Atualiza restante quando valor ou valorPago mudam
+        document.getElementById('valor')?.addEventListener('input', function() {
+            if (document.getElementById('status').value === 'Pago Parcial') {
+                const valor = parseFloat(this.value) || 0;
+                const valorPago = parseFloat(document.getElementById('valorPago').value) || 0;
+                document.getElementById('valorRestante').value = (valor - valorPago).toFixed(2);
+            }
+        });
+        document.getElementById('valorPago')?.addEventListener('input', function() {
+            if (document.getElementById('status').value === 'Pago Parcial') {
+                const valor = parseFloat(document.getElementById('valor').value) || 0;
+                const valorPago = parseFloat(this.value) || 0;
+                document.getElementById('valorRestante').value = (valor - valorPago).toFixed(2);
+            }
+        });
+
+        // ========== UPLOAD DE IMAGEM ==========
+        window.handleImageUpload = function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('imagemUrl').value = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        // ========== REGISTRAR ARTE ==========
+        window.registrarArte = function() {
+            const descricao = document.getElementById('descricao').value.trim();
+            const valor = parseFloat(document.getElementById('valor').value);
+            const data = document.getElementById('data').value;
+            const status = document.getElementById('status').value;
+            const categoria = document.getElementById('categoria').value;
+            const cliente = document.getElementById('cliente')?.value.trim() || '---';
+            const imagem = document.getElementById('imagemUrl').value;
+
+            if (!descricao) { Swal.fire('Descrição obrigatória', '', 'warning'); return; }
+            if (!valor || valor <= 0) { Swal.fire('Valor inválido', 'Deve ser maior que zero.', 'warning'); return; }
+            if (!data) { Swal.fire('Data obrigatória', '', 'warning'); return; }
+            const hoje = new Date().toISOString().split('T')[0];
+            if (data > hoje) { Swal.fire('Data futura', 'Não é permitido data futura.', 'warning'); return; }
+
+            const novaArte = {
+                descricao, valor, data, status, categoria, cliente, imagem,
+                parcial: status === 'Pago Parcial'
+            };
+
+            if (status === 'Pago Parcial') {
+                novaArte.valorPago = parseFloat(document.getElementById('valorPago').value) || 0;
+                novaArte.valorRestante = parseFloat(document.getElementById('valorRestante').value) || (valor - novaArte.valorPago);
+            }
+
+            artController.add(novaArte);
+            // Limpar formulário
+            document.getElementById('descricao').value = '';
+            document.getElementById('valor').value = '';
+            document.getElementById('cliente').value = '';
+            document.getElementById('imagemUrl').value = '';
+            document.getElementById('data').value = new Date().toISOString().split('T')[0];
+            document.getElementById('status').value = 'Pendente';
+            document.getElementById('parcialFields').style.display = 'none';
+            document.getElementById('categoria').value = 'Ilustração';
+
+            atualizarDashboard();
+            Swal.fire({ icon: 'success', title: 'Arte registrada!', text: `${descricao} - ${formatMoeda(valor)}`, timer: 1500, showConfirmButton: false });
+        };
+
+        // ========== ATUALIZAR DASHBOARD COMPLETO ==========
+        function atualizarDashboard() {
+            atualizarEstatisticas();
+            renderizarListaRecente();
+            renderizarTabelaCompleta();
+            atualizarGrafico(periodoComparativo, document.querySelector('.chart-filter-btn.active'));
+            atualizarGraficoStatus();
+            atualizarMetaUI();
+        }
+
+        // ========== ESTATÍSTICAS ==========
+        function atualizarEstatisticas() {
+            const stats = artController.getStats();
+            document.getElementById('total-revenue').innerText = formatMoeda(stats.receitaTotal);
+            document.getElementById('total-received').innerText = formatMoeda(stats.totalRecebido);
+            document.getElementById('total-to-receive').innerText = formatMoeda(stats.totalAReceber);
+            document.getElementById('total-os').innerText = stats.totalObras;
+            document.getElementById('total-artes-records').innerText = stats.totalObras;
+            document.getElementById('avg-ticket').innerText = formatMoeda(stats.ticketMedio);
+        }
+
+        // ========== LISTA RECENTE (6 itens) ==========
+        function renderizarListaRecente() {
+            const lista = document.getElementById('recent-list');
+            if (!lista) return;
+            lista.innerHTML = '';
+            const ultimas = [...artController.artes].sort((a,b) => new Date(b.data) - new Date(a.data)).slice(0,6);
+            ultimas.forEach(t => {
+                const badgeClass = obterBadgeClass(t.status);
+                const badgeIcon = obterBadgeIcon(t.status);
+                const div = document.createElement('div');
+                div.className = 'recent-item';
+                div.innerHTML = `
+                    <div class="d-flex flex-column overflow-hidden">
+                        <span class="fw-bold small text-muted">${t.protocolo || '---'}</span>
+                        <span class="text-truncate" style="max-width: 140px;" title="${t.descricao}">${t.descricao}</span>
+                    </div>
+                    <div class="text-end d-flex align-items-center gap-2">
+                        <div>
+                            <div class="fw-bold" style="color: var(--text-body);">${formatMoeda(t.valor)}</div>
+                            <span class="badge-status ${badgeClass}">${badgeIcon} ${t.status}</span>
+                        </div>
+                        <button class="btn-edit" onclick="abrirEdicao(${t.id})" title="Editar"><i class="fas fa-pencil-alt"></i></button>
+                        <button class="btn-delete" onclick="excluirArte(${t.id})" title="Excluir"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+                lista.appendChild(div);
+            });
+        }
+
+        // ========== TABELA COMPLETA COM FILTROS ==========
+        function renderizarTabelaCompleta() {
+            const tbody = document.getElementById('tabelaObrasBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            const busca = document.getElementById('searchInput')?.value || '';
+            const statusFiltro = document.getElementById('statusFilter')?.value || 'todos';
+            const obrasFiltradas = artController.filtrar(busca, statusFiltro);
+            obrasFiltradas.sort((a,b) => new Date(b.data) - new Date(a.data)).forEach(t => {
+                const badgeClass = obterBadgeClass(t.status);
+                const badgeIcon = obterBadgeIcon(t.status);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><span class="small text-muted">${t.protocolo || '---'}</span></td>
+                    <td>${t.descricao} ${t.imagem ? ' <i class="fas fa-image" style="color: var(--accent-gold);"></i>' : ''}</td>
+                    <td>${t.cliente || '---'}</td>
+                    <td>${t.categoria || 'Outros'}</td>
+                    <td>${formatDataBR(t.data)}</td>
+                    <td class="fw-bold" style="color: var(--text-body);">${formatMoeda(t.valor)}</td>
+                    <td><span class="badge-status ${badgeClass}">${badgeIcon} ${t.status}</span></td>
+                    <td>
+                        <button class="btn-edit" onclick="abrirEdicao(${t.id})"><i class="fas fa-pencil-alt"></i></button>
+                        <button class="btn-delete" onclick="excluirArte(${t.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        window.filtrarObras = function() { renderizarTabelaCompleta(); };
+
+        // ========== BADGES ==========
+        function obterBadgeClass(status) {
+            if (status === 'Pago') return 'badge-pago';
+            if (status === 'Pendente') return 'badge-pendente';
+            if (status === 'Pago Parcial') return 'badge-parcial';
+            return 'badge-cancelado';
+        }
+        function obterBadgeIcon(status) {
+            if (status === 'Pago') return '<i class="fas fa-check-circle"></i>';
+            if (status === 'Pendente') return '<i class="fas fa-clock"></i>';
+            if (status === 'Pago Parcial') return '<i class="fas fa-flag"></i>';
+            return '<i class="fas fa-ban"></i>';
+        }
+
+        // ========== EXCLUIR ==========
+        window.excluirArte = function(id) {
+            Swal.fire({
+                title: 'Remover obra?',
+                text: 'Essa ação não pode ser desfeita.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#0a2540',
+                cancelButtonColor: '#a12b2b',
+                confirmButtonText: 'Sim, remover',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    artController.delete(id);
+                    atualizarDashboard();
+                    Swal.fire('Removido!', 'A obra foi excluída.', 'success');
+                }
+            });
+        };
+
+        // ========== EDIÇÃO ==========
+        window.abrirEdicao = function(id) {
+            const arte = artController.getById(id);
+            if (!arte) return;
+            document.getElementById('editId').value = arte.id;
+            document.getElementById('editDescricao').value = arte.descricao || '';
+            document.getElementById('editCliente').value = arte.cliente || '';
+            document.getElementById('editValor').value = arte.valor || 0;
+            document.getElementById('editData').value = arte.data || '';
+            // Popular categorias
+            const selectCat = document.getElementById('editCategoria');
+            selectCat.innerHTML = '';
+            const categorias = ['Ilustração','Logotipo','Identidade Visual','Social Media','Outros'];
+            categorias.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = c;
+                if (c === arte.categoria) opt.selected = true;
+                selectCat.appendChild(opt);
+            });
+            document.getElementById('editStatus').value = arte.status || 'Pendente';
+            document.getElementById('editImagemUrl').value = arte.imagem || '';
+            toggleEditParcial();
+            if (arte.status === 'Pago Parcial') {
+                document.getElementById('editValorPago').value = arte.valorPago || 0;
+                document.getElementById('editValorRestante').value = arte.valorRestante || (arte.valor - (arte.valorPago || 0)).toFixed(2);
+                document.getElementById('editParcialValorPagoGroup').style.display = 'block';
+                document.getElementById('editParcialValorRestanteGroup').style.display = 'block';
+            }
+            new bootstrap.Modal(document.getElementById('editarModal')).show();
+        };
+
+        window.toggleEditParcial = function() {
+            const status = document.getElementById('editStatus').value;
+            if (status === 'Pago Parcial') {
+                document.getElementById('editParcialValorPagoGroup').style.display = 'block';
+                document.getElementById('editParcialValorRestanteGroup').style.display = 'block';
+                // cálculo automático
+                const valor = parseFloat(document.getElementById('editValor').value) || 0;
+                const pago = parseFloat(document.getElementById('editValorPago').value) || 0;
+                document.getElementById('editValorRestante').value = (valor - pago).toFixed(2);
+            } else {
+                document.getElementById('editParcialValorPagoGroup').style.display = 'none';
+                document.getElementById('editParcialValorRestanteGroup').style.display = 'none';
+            }
+        };
+
+        window.salvarEdicao = function() {
+            const id = document.getElementById('editId').value;
+            const novosDados = {
+                descricao: document.getElementById('editDescricao').value,
+                cliente: document.getElementById('editCliente').value || '---',
+                valor: parseFloat(document.getElementById('editValor').value) || 0,
+                data: document.getElementById('editData').value,
+                categoria: document.getElementById('editCategoria').value,
+                status: document.getElementById('editStatus').value,
+                imagem: document.getElementById('editImagemUrl').value
+            };
+            if (novosDados.status === 'Pago Parcial') {
+                novosDados.valorPago = parseFloat(document.getElementById('editValorPago').value) || 0;
+                novosDados.valorRestante = parseFloat(document.getElementById('editValorRestante').value) || (novosDados.valor - novosDados.valorPago);
+                novosDados.parcial = true;
+            } else {
+                novosDados.valorPago = null;
+                novosDados.valorRestante = null;
+                novosDados.parcial = false;
+            }
+            artController.update(id, novosDados);
+            bootstrap.Modal.getInstance(document.getElementById('editarModal')).hide();
+            atualizarDashboard();
+            Swal.fire('Atualizado!', 'Dados salvos com sucesso.', 'success');
+        };
+
+        // ========== META ==========
+        window.definirMeta = function() {
+            const meta = parseFloat(document.getElementById('metaValor').value) || 0;
+            artController.setMeta(meta);
+            atualizarMetaUI();
+            Swal.fire('Meta definida!', `Meta mensal: ${formatMoeda(meta)}`, 'success');
+        };
+
+        function atualizarMetaUI() {
+            const meta = artController.getMeta();
+            document.getElementById('metaAtual').innerText = `Meta: ${formatMoeda(meta)}`;
+            const stats = artController.getStats();
+            const receitaMes = calcularReceitaMesAtual();
+            const percentual = meta > 0 ? Math.min((receitaMes / meta) * 100, 100) : 0;
+            document.getElementById('progressoMeta').innerText = `${percentual.toFixed(1)}%`;
+            document.getElementById('barraMeta').style.width = percentual + '%';
+            document.getElementById('barraMeta').setAttribute('aria-valuenow', percentual);
+        }
+
+        function calcularReceitaMesAtual() {
+            const hoje = new Date();
+            const mes = hoje.getMonth() + 1;
+            const ano = hoje.getFullYear();
+            let total = 0;
+            artController.artes.forEach(a => {
+                if (a.status !== 'Cancelado' && a.data) {
+                    const [anoO, mesO] = a.data.split('-');
+                    if (parseInt(anoO) === ano && parseInt(mesO) === mes) {
+                        total += a.valor || 0;
+                    }
+                }
+            });
+            return total;
+        }
+
+        // ========== GRÁFICO DE BARRAS ==========
+        window.atualizarGrafico = function(periodo, btnElement) {
+            if (btnElement) {
+                document.querySelectorAll('.chart-filter-btn').forEach(b => b.classList.remove('active'));
+                btnElement.classList.add('active');
+                periodoComparativo = periodo;
+            }
+            const ctx = document.getElementById('financeChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+
+            const hoje = new Date();
+            let dataInicio = new Date();
+            let labelFormat = 'day';
+            if (periodo === '7d') { dataInicio.setDate(hoje.getDate() - 6); }
+            else if (periodo === 'mes') { dataInicio = new Date(hoje.getFullYear(), hoje.getMonth(), 1); }
+            else if (periodo === '3m') { dataInicio.setMonth(hoje.getMonth() - 2); dataInicio.setDate(1); labelFormat = 'month'; }
+            else if (periodo === '6m') { dataInicio.setMonth(hoje.getMonth() - 5); dataInicio.setDate(1); labelFormat = 'month'; }
+
+            const dadosAtual = agruparPorPeriodo(artController.artes, dataInicio, hoje, labelFormat);
+            const datasets = [{
+                label: 'Receita',
+                data: Object.values(dadosAtual),
+                backgroundColor: '#0a2540',
+                borderRadius: 6,
+                barThickness: labelFormat === 'month' ? 35 : 'flex',
+                maxBarThickness: 30
+            }];
+
+            if (modoComparativo) {
+                // período anterior
+                let dataFimAnterior = new Date(dataInicio);
+                let dataInicioAnterior = new Date(dataInicio);
+                if (periodo === '7d') { dataInicioAnterior.setDate(dataInicioAnterior.getDate() - 7); dataFimAnterior.setDate(dataFimAnterior.getDate() - 1); }
+                else if (periodo === 'mes') { dataInicioAnterior.setMonth(dataInicioAnterior.getMonth() - 1); dataFimAnterior = new Date(dataInicio); dataFimAnterior.setDate(0); }
+                else if (periodo === '3m' || periodo === '6m') { dataInicioAnterior.setMonth(dataInicioAnterior.getMonth() - (periodo==='3m'?3:6)); dataFimAnterior = new Date(dataInicio); dataFimAnterior.setDate(0); }
+                const dadosAnterior = agruparPorPeriodo(artController.artes, dataInicioAnterior, dataFimAnterior, labelFormat);
+                datasets.push({
+                    label: 'Período anterior',
+                    data: Object.values(dadosAnterior),
+                    backgroundColor: '#d4af37',
+                    borderRadius: 6,
+                    barThickness: labelFormat === 'month' ? 35 : 'flex',
+                    maxBarThickness: 30
+                });
+            }
+
+            const labels = Object.keys(dadosAtual);
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: { labels, datasets },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: modoComparativo, position: 'top' }, tooltip: { callbacks: { label: (ctx) => formatMoeda(ctx.raw) } } },
+                    scales: { y: { beginAtZero: true, grid: { borderDash: [4,4], color: '#e2eaf2' } }, x: { grid: { display: false } } }
+                }
+            });
+        };
+
+        function agruparPorPeriodo(artes, inicio, fim, labelFormat) {
+            const agrupado = {};
+            let loop = new Date(inicio);
+            while (loop <= fim) {
+                let key;
+                if (labelFormat === 'month') {
+                    key = loop.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' });
+                    loop.setMonth(loop.getMonth() + 1);
+                } else {
+                    key = loop.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+                    loop.setDate(loop.getDate() + 1);
+                }
+                agrupado[key] = 0;
+            }
+            artes.forEach(t => {
+                if (t.status === 'Cancelado' || !t.data) return;
+                const d = new Date(t.data + 'T00:00:00');
+                if (d >= inicio && d <= fim) {
+                    let key;
+                    if (labelFormat === 'month') key = d.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' });
+                    else key = d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+                    if (agrupado.hasOwnProperty(key)) agrupado[key] += t.valor || 0;
+                }
+            });
+            return agrupado;
+        }
+
+        window.toggleComparativo = function() {
+            modoComparativo = !modoComparativo;
+            document.getElementById('btnComparar').classList.toggle('active', modoComparativo);
+            atualizarGrafico(periodoComparativo, document.querySelector('.chart-filter-btn.active'));
+        };
+
+        // ========== GRÁFICO DE STATUS (PIZZA) ==========
+        function atualizarGraficoStatus() {
+            const ctx = document.getElementById('statusChart').getContext('2d');
+            if (statusChartInstance) statusChartInstance.destroy();
+            const statusCount = { Pago:0, Pendente:0, 'Pago Parcial':0, Cancelado:0 };
+            artController.artes.forEach(a => { if (statusCount.hasOwnProperty(a.status)) statusCount[a.status]++; });
+            const labels = Object.keys(statusCount).filter(s => statusCount[s] > 0);
+            const data = labels.map(l => statusCount[l]);
+            statusChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels,
+                    datasets: [{
+                        data,
+                        backgroundColor: ['#136b4a', '#996e00', '#7a6500', '#a12b2b'],
+                        borderWidth: 0
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+
+        // ========== EXPORTAÇÃO ==========
+        window.exportarCSV = function() {
+            const artes = artController.getAll();
+            if (artes.length === 0) { Swal.fire('Nada para exportar', '', 'info'); return; }
+            let csv = "ID,Protocolo,Descrição,Cliente,Categoria,Valor,Data,Status,ValorPago,ValorRestante,Imagem\n";
+            artes.forEach(a => {
+                csv += `${a.id},${a.protocolo},"${a.descricao}","${a.cliente}","${a.categoria}",${a.valor},${a.data},${a.status},${a.valorPago||0},${a.valorRestante||0},"${a.imagem||''}"\n`;
+            });
+            download(csv, 'artes_exportadas.csv', 'text/csv');
+        };
+
+        window.exportarJSON = function() {
+            const artes = artController.getAll();
+            download(JSON.stringify(artes, null, 2), 'artes_backup.json', 'application/json');
+        };
+
+        window.importarJSON = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const dados = JSON.parse(e.target.result);
+                    if (Array.isArray(dados)) {
+                        artController.artes = dados;
+                        artController.salvar();
+                        atualizarDashboard();
+                        Swal.fire('Sucesso!', 'Dados importados.', 'success');
+                    }
+                } catch(e) { Swal.fire('Erro', 'Arquivo inválido', 'error'); }
+            };
+            reader.readAsText(file);
+            document.getElementById('importFile').value = '';
+        };
+
+        function download(conteudo, nomeArquivo, tipo) {
+            const blob = new Blob([conteudo], { type: tipo });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = nomeArquivo;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // ========== IMPRIMIR RELATÓRIO ==========
+        window.imprimirRelatorio = function() {
+            const stats = artController.getStats();
+            const artes = artController.getAll().sort((a,b)=>new Date(b.data)-new Date(a.data));
+            let html = `
+                <html><head><title>Relatório Speed Arts</title>
+                <style>body{font-family:Inter; padding:2rem;} h1{color:#0a2540;} .stats{display:flex; gap:1rem;}</style>
+                </head><body>
+                <h1>Relatório de Obras</h1>
+                <div class="stats">
+                    <div>Receita total: ${formatMoeda(stats.receitaTotal)}</div>
+                    <div>Recebido: ${formatMoeda(stats.totalRecebido)}</div>
+                    <div>A receber: ${formatMoeda(stats.totalAReceber)}</div>
+                    <div>Total obras: ${stats.totalObras}</div>
+                </div>
+                <table border="1" cellpadding="8" style="margin-top:2rem;">
+                    <tr><th>Protocolo</th><th>Descrição</th><th>Cliente</th><th>Valor</th><th>Data</th><th>Status</th></tr>
+            `;
+            artes.forEach(a => {
+                html += `<tr><td>${a.protocolo}</td><td>${a.descricao}</td><td>${a.cliente}</td><td>${formatMoeda(a.valor)}</td><td>${a.data}</td><td>${a.status}</td></tr>`;
+            });
+            html += '</table></body></html>';
+            const win = window.open('', '_blank');
+            win.document.write(html);
+            win.print();
+        };
+
+        // ========== EVENTOS ==========
+        window.addEventListener('artes:update', function() {
+            atualizarDashboard();
+        });
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            const hoje = new Date();
+            document.getElementById('currentDate').innerText = hoje.toLocaleDateString('pt-BR', { day:'numeric', month:'long', year:'numeric' });
+            document.getElementById('data').value = hoje.toISOString().split('T')[0];
+            atualizarDashboard();
+        });
+    </script>
+</body>
+</html>

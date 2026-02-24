@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat da Equipe | SPEED SIGNS</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #0f172a; 
+            --secondary: #334155;
+            --accent: #2563eb; 
+            --success: #16a34a;
+            --warning: #ca8a04;
+            --danger: #dc2626;
+            --bg-body: #f8fafc;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            font-family: 'Inter', sans-serif;
+            color: var(--secondary);
+            overflow-x: hidden;
+            font-size: 0.95rem;
+            height: 100vh;
+            padding: 20px;
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            height: calc(100vh - 40px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Estilos do Chat Melhorado */
+        .avatar-sm {
+            width: 36px;
+            height: 36px;
+            font-size: 14px;
+        }
+
+        .message {
+            max-width: 70%;
+            margin-bottom: 15px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .message.sent {
+            margin-left: auto;
+        }
+
+        .message.received {
+            margin-right: auto;
+        }
+
+        .message-bubble {
+            padding: 10px 15px;
+            border-radius: 15px;
+            position: relative;
+            transition: transform 0.2s ease;
+        }
+
+        .message-bubble:hover {
+            transform: translateY(-1px);
+        }
+
+        .sent .message-bubble {
+            background: var(--accent);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .received .message-bubble {
+            background: #e2e8f0;
+            color: var(--primary);
+            border-bottom-left-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .message-user {
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin-bottom: 3px;
+        }
+
+        .online-badge {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        .offline-badge {
+            width: 8px;
+            height: 8px;
+            background: #94a3b8;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Badge de notificação do chat */
+        .chat-badge {
+            font-size: 0.6rem;
+            padding: 2px 6px;
+        }
+
+        /* Estilos para o Chat Melhorado */
+        .chat-group-item {
+            padding: 10px;
+            border-left: 3px solid transparent;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .chat-group-item.active {
+            background: rgba(37, 99, 235, 0.1);
+            border-left-color: var(--accent);
+        }
+        
+        .chat-group-item:hover {
+            background: #f8fafc;
+            transform: translateX(3px);
+        }
+        
+        .group-badge {
+            font-size: 0.6rem;
+            padding: 2px 6px;
+        }
+        
+        .dropdown-menu {
+            min-width: 200px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+            animation: slideDown 0.2s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Estilos para chat individual */
+        .chat-individual-item {
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+        
+        .chat-individual-item:hover {
+            background: #f1f5f9;
+            border-color: #e2e8f0;
+        }
+        
+        .chat-individual-item.active {
+            background: rgba(37, 99, 235, 0.1);
+            border-color: var(--accent);
+        }
+        
+        .admin-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 0.6rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+        
+        /* Smooth scroll */
+        .chat-messages-container {
+            scroll-behavior: smooth;
+        }
+        
+        /* Lista de funcionários com scroll */
+        .funcionarios-list {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        
+        .funcionarios-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .funcionarios-list::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        
+        .funcionarios-list::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        
+        /* Área de conversas */
+        .conversas-list {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        
+        /* Indicador de online */
+        .online-indicator {
+            display: flex;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #22c55e;
+        }
+        
+        /* Status do chat */
+        .chat-status {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+        
+        .status-online {
+            background: rgba(34, 197, 94, 0.1);
+            color: #16a34a;
+        }
+        
+        .status-offline {
+            background: rgba(148, 163, 184, 0.1);
+            color: #64748b;
+        }
+        
+        /* Ajustes no modal de chat */
+        .chat-modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .chat-sidebar {
+            width: 320px;
+            background: #f8f9fa;
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-messages-area {
+            flex: 1;
+            overflow-y: auto;
+            background: #f8fafc;
+        }
+        
+        .chat-input-area {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        /* Ajustes responsivos */
+        @media (max-width: 992px) {
+            .chat-sidebar {
+                width: 280px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .chat-sidebar {
+                width: 100%;
+                height: 300px;
+                border-right: none;
+                border-bottom: 1px solid #e2e8f0;
+            }
+            
+            .chat-main {
+                height: calc(100% - 300px);
+            }
+            
+            .chat-container {
+                height: calc(100vh - 20px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Container Principal do Chat -->
+    <div class="chat-container">
+        <div class="p-3 border-bottom">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="fw-bold mb-0 text-dark">Chat da Equipe</h4>
+                    <small class="text-muted">Comunicação interna da equipe</small>
+                </div>
+                <div class="d-flex gap-2">
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fa-solid fa-cog"></i> Configurações
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><button class="dropdown-item" onclick="abrirModalPerfil()"><i class="fa-solid fa-user-pen"></i> Meu Perfil</button></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><button class="dropdown-item" onclick="abrirModalFuncionario()"><i class="fa-solid fa-user-plus"></i> Adicionar Funcionário</button></li>
+                            <li><button class="dropdown-item" onclick="abrirGerenciarFuncionarios()"><i class="fa-solid fa-user-gear"></i> Gerenciar Funcionários</button></li>
+                            <li><button class="dropdown-item" onclick="abrirModalSetor()"><i class="fa-solid fa-layer-group"></i> Adicionar Setor</button></li>
+                            <li><button class="dropdown-item" onclick="abrirModalSetorFuncionario()"><i class="fa-solid fa-user-tag"></i> Adicionar Setor ao Funcionário</button></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><button class="dropdown-item" onclick="abrirModalGrupo()"><i class="fa-solid fa-users"></i> Criar Grupo</button></li>
+                            <li><button class="dropdown-item" onclick="abrirModalAdicionarGrupo()"><i class="fa-solid fa-user-plus"></i> Adicionar Funcionário ao Grupo</button></li>
+                            <li><button class="dropdown-item text-danger" onclick="abrirModalExcluirGrupo()"><i class="fa-solid fa-trash"></i> Excluir Grupo</button></li>
+                        </ul>
+                    </div>
+                    <button class="btn btn-sm btn-primary" onclick="abrirModalGrupo()">
+                        <i class="fa-solid fa-plus me-1"></i> Novo Grupo
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="d-flex flex-grow-1">
+            <!-- Sidebar do Chat -->
+            <div class="chat-sidebar">
+                <div class="p-3 border-bottom">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <small class="text-muted fw-bold">CONVERSAS ATIVAS</small>
+                        <span class="badge bg-primary" id="conversas-count">0</span>
+                    </div>
+                </div>
+                
+                <!-- Lista de conversas -->
+                <div class="conversas-list" id="chat-conversations">
+                    <!-- Conversas serão carregadas aqui -->
+                </div>
+                
+                <div class="p-3 border-top border-bottom">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <small class="text-muted fw-bold">FUNCIONÁRIOS</small>
+                        <span class="badge bg-success" id="online-count">0 online</span>
+                    </div>
+                    <div class="online-indicator">
+                        <div class="online-badge"></div>
+                        <small>Online</small>
+                        <div class="offline-badge ms-3"></div>
+                        <small>Offline</small>
+                    </div>
+                </div>
+                
+                <!-- Lista de funcionários com scroll -->
+                <div class="funcionarios-list" id="chat-users">
+                    <!-- Funcionários serão carregados via JS -->
+                </div>
+            </div>
+            
+            <!-- Área principal do chat -->
+            <div class="chat-main">
+                <div class="p-3 border-bottom bg-white">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" id="current-chat-icon">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0" id="chat-current-title">Selecione uma conversa</h6>
+                                <small class="text-muted" id="chat-info">0 membros</small>
+                            </div>
+                        </div>
+                        <div class="dropdown" id="chat-options" style="display: none;">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="fa-solid fa-ellipsis-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><button class="dropdown-item" onclick="gerenciarMembrosConversa()"><i class="fa-solid fa-user-gear"></i> Gerenciar Membros</button></li>
+                                <li><button class="dropdown-item" onclick="tornarAdministrador()"><i class="fa-solid fa-user-shield"></i> Tornar Administrador</button></li>
+                                <li><button class="dropdown-item text-danger" onclick="sairDaConversa()"><i class="fa-solid fa-right-from-bracket"></i> Sair da Conversa</button></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mensagens -->
+                <div id="chat-messages" class="chat-messages-area p-3">
+                    <div class="text-center text-muted py-5">
+                        <i class="fa-solid fa-comments fa-2x mb-3"></i>
+                        <p>Selecione uma conversa para ver as mensagens</p>
+                    </div>
+                </div>
+                
+                <!-- Input de mensagem -->
+                <div class="chat-input-area">
+                    <div class="input-group">
+                        <input type="text" id="chat-input" class="form-control" placeholder="Digite sua mensagem..." disabled 
+                               onkeypress="if(event.key === 'Enter') sendMessage()">
+                        <button class="btn btn-primary" onclick="sendMessage()" disabled id="send-message-btn">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <div class="mt-2 d-flex justify-content-between">
+                        <small class="text-muted">
+                            <i class="fa-solid fa-info-circle"></i>
+                            Pressione <kbd>Enter</kbd> para enviar
+                        </small>
+                        <small class="text-muted" id="typing-indicator"></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para criar grupo -->
+    <div class="modal fade" id="modalGrupo" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fa-solid fa-users me-2"></i>Criar Novo Grupo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formGrupo">
+                        <div class="mb-3">
+                            <label class="form-label">Nome do Grupo</label>
+                            <input type="text" class="form-control" id="grupoNome" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Descrição</label>
+                            <textarea class="form-control" id="grupoDescricao" rows="2"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Selecionar Membros</label>
+                            <div id="listaMembrosGrupo" style="max-height: 200px; overflow-y: auto;">
+                                <!-- Membros serão carregados aqui -->
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="criarGrupo()">Criar Grupo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para adicionar funcionário -->
+    <div class="modal fade" id="modalFuncionario" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fa-solid fa-user-plus me-2"></i>Adicionar Funcionário</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formFuncionario">
+                        <div class="mb-3">
+                            <label class="form-label">Nome Completo</label>
+                            <input type="text" class="form-control" id="funcionarioNome" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Cargo</label>
+                            <input type="text" class="form-control" id="funcionarioCargo" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="funcionarioEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Setor</label>
+                            <select class="form-select" id="funcionarioSetor">
+                                <!-- Setores serão carregados aqui -->
+                            </select>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="funcionarioAdmin">
+                            <label class="form-check-label" for="funcionarioAdmin">
+                                É administrador?
+                            </label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="salvarFuncionario()">Salvar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para adicionar setor -->
+    <div class="modal fade" id="modalSetor" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fa-solid fa-layer-group me-2"></i>Adicionar Setor</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formSetor">
+                        <div class="mb-3">
+                            <label class="form-label">Nome do Setor</label>
+                            <input type="text" class="form-control" id="setorNome" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Descrição</label>
+                            <textarea class="form-control" id="setorDescricao" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="salvarSetor()">Salvar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        // --- DADOS DO CHAT ---
+        let currentChatId = null;
+        let currentChatType = null; // 'group', 'individual'
+        let chatMessages = JSON.parse(localStorage.getItem('chatMessages')) || {};
+        let funcionarios = JSON.parse(localStorage.getItem('chatFuncionarios')) || [
+            { 
+                id: 'admin', 
+                nome: 'Administrador', 
+                cargo: 'Admin', 
+                setor: 'Administração', 
+                online: true,
+                isAdmin: true,
+                email: 'admin@speedsigns.com',
+                status: 'online'
+            },
+            { 
+                id: 'tecnico1', 
+                nome: 'João Silva', 
+                cargo: 'Técnico', 
+                setor: 'Técnico', 
+                online: true,
+                isAdmin: false,
+                email: 'joao@speedsigns.com',
+                status: 'online'
+            },
+            { 
+                id: 'tecnico2', 
+                nome: 'Maria Santos', 
+                cargo: 'Técnica', 
+                setor: 'Técnico', 
+                online: false,
+                isAdmin: false,
+                email: 'maria@speedsigns.com',
+                status: 'offline'
+            },
+            { 
+                id: 'financeiro1', 
+                nome: 'Carlos Oliveira', 
+                cargo: 'Financeiro', 
+                setor: 'Financeiro', 
+                online: true,
+                isAdmin: false,
+                email: 'carlos@speedsigns.com',
+                status: 'online'
+            }
+        ];
+        
+        let setores = JSON.parse(localStorage.getItem('chatSetores')) || [
+            { id: 'admin', nome: 'Administração', descricao: 'Setor administrativo' },
+            { id: 'tecnico', nome: 'Técnico', descricao: 'Setor técnico' },
+            { id: 'financeiro', nome: 'Financeiro', descricao: 'Setor financeiro' },
+            { id: 'vendas', nome: 'Vendas', descricao: 'Setor comercial' }
+        ];
+        
+        let grupos = JSON.parse(localStorage.getItem('chatGrupos')) || [
+            { 
+                id: 'geral', 
+                nome: 'Geral', 
+                descricao: 'Grupo geral da empresa',
+                membros: ['admin', 'tecnico1', 'tecnico2', 'financeiro1'],
+                criadoPor: 'admin',
+                dataCriacao: new Date().toISOString(),
+                isGroup: true
+            },
+            { 
+                id: 'tecnicos', 
+                nome: 'Equipe Técnica', 
+                descricao: 'Grupo dos técnicos',
+                membros: ['tecnico1', 'tecnico2'],
+                criadoPor: 'admin',
+                dataCriacao: new Date().toISOString(),
+                isGroup: true
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inicializar chat
+            inicializarChat();
+            
+            // Atualizar notificações
+            updateUnreadCount();
+            
+            // Simular algumas mensagens iniciais
+            inicializarMensagensDemo();
+        });
+
+        // --- FUNÇÕES DO CHAT ---
+        function inicializarChat() {
+            carregarConversas();
+            carregarFuncionarios();
+            atualizarContadoresChat();
+            carregarSetoresParaSelect();
+        }
+
+        function carregarConversas() {
+            const container = document.getElementById('chat-conversations');
+            container.innerHTML = '';
+            
+            // Adicionar apenas grupos (não conversas privadas)
+            grupos.forEach(conversa => {
+                if (conversa.isGroup) {
+                    const div = document.createElement('div');
+                    div.className = `chat-group-item ${currentChatId === conversa.id && currentChatType === 'group' ? 'active' : ''}`;
+                    div.onclick = () => selecionarConversa(conversa.id, 'group');
+                    div.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-medium"><i class="fa-solid fa-users me-2 text-primary"></i>${conversa.nome}</div>
+                                <small class="text-muted">${conversa.membros.length} membros</small>
+                            </div>
+                            ${conversa.id === 'geral' ? `<span class="group-badge badge bg-success">Geral</span>` : ''}
+                        </div>
+                    `;
+                    container.appendChild(div);
+                }
+            });
+            
+            document.getElementById('conversas-count').textContent = grupos.filter(g => g.isGroup).length;
+        }
+
+        function carregarFuncionarios() {
+            const container = document.getElementById('chat-users');
+            container.innerHTML = '';
+            
+            const onlineCount = funcionarios.filter(f => f.online && f.id !== 'admin').length;
+            document.getElementById('online-count').textContent = `${onlineCount} online`;
+            
+            funcionarios.forEach(func => {
+                if (func.id === 'admin') return;
+                
+                const div = document.createElement('div');
+                div.className = 'chat-individual-item';
+                div.onclick = () => iniciarConversaIndividual(func.id);
+                div.innerHTML = `
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <div class="${func.online ? 'online-badge' : 'offline-badge'} me-2"></div>
+                            <div class="ms-2">
+                                <div class="fw-medium">${func.nome}</div>
+                                <small class="text-muted">${func.cargo} • ${func.setor}</small>
+                            </div>
+                        </div>
+                        ${func.isAdmin ? '<span class="admin-badge">Admin</span>' : ''}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function carregarSetoresParaSelect() {
+            const select = document.getElementById('funcionarioSetor');
+            select.innerHTML = '';
+            
+            setores.forEach(setor => {
+                const option = document.createElement('option');
+                option.value = setor.id;
+                option.textContent = setor.nome;
+                select.appendChild(option);
+            });
+        }
+
+        function iniciarConversaIndividual(funcionarioId) {
+            const funcionario = funcionarios.find(f => f.id === funcionarioId);
+            if (!funcionario) return;
+
+            // Criar ID único para conversa privada (admin + funcionario)
+            const conversaId = `priv_${['admin', funcionarioId].sort().join('_')}`;
+            
+            // Verificar se já existe conversa privada
+            let conversaExistente = grupos.find(g => g.id === conversaId);
+            
+            if (!conversaExistente) {
+                // Criar nova conversa privada (não é um grupo)
+                conversaExistente = {
+                    id: conversaId,
+                    nome: funcionario.nome,
+                    descricao: 'Conversa privada',
+                    membros: ['admin', funcionarioId],
+                    criadoPor: 'admin',
+                    dataCriacao: new Date().toISOString(),
+                    isGroup: false
+                };
+                
+                grupos.push(conversaExistente);
+                localStorage.setItem('chatGrupos', JSON.stringify(grupos));
+                
+                // Inicializar mensagens da conversa
+                if (!chatMessages[conversaId]) {
+                    chatMessages[conversaId] = [];
+                    localStorage.setItem('chatMessages', JSON.stringify(chatMessages));
+                }
+                
+                // Atualizar lista de conversas
+                carregarConversas();
+            }
+            
+            selecionarConversa(conversaId, 'individual');
+        }
+
+        function selecionarConversa(id, type) {
+            currentChatId = id;
+            currentChatType = type;
+            
+            let conversa = null;
+            let titulo = '';
+            let info = '';
+            let icon = 'fa-users';
+            
+            conversa = grupos.find(g => g.id === id);
+            if (conversa) {
+                if (type === 'group') {
+                    titulo = conversa.nome;
+                    info = `${conversa.membros.length} membros`;
+                    icon = 'fa-users';
+                } else if (type === 'individual') {
+                    // Encontrar o outro participante (não admin)
+                    const outroParticipanteId = conversa.membros.find(m => m !== 'admin');
+                    const funcionario = funcionarios.find(f => f.id === outroParticipanteId);
+                    if (funcionario) {
+                        titulo = funcionario.nome;
+                        info = funcionario.cargo;
+                        icon = 'fa-user';
+                    }
+                }
+            }
+            
+            if (titulo) {
+                document.getElementById('chat-current-title').textContent = titulo;
+                document.getElementById('chat-info').textContent = info;
+                document.getElementById('current-chat-icon').innerHTML = `<i class="fa-solid ${icon}"></i>`;
+                document.getElementById('chat-input').disabled = false;
+                document.getElementById('send-message-btn').disabled = false;
+                document.getElementById('chat-input').placeholder = `Mensagem para ${titulo}...`;
+                
+                // Mostrar opções apenas para grupos
+                if (type === 'group') {
+                    document.getElementById('chat-options').style.display = 'block';
+                } else {
+                    document.getElementById('chat-options').style.display = 'none';
+                }
+                
+                // Atualizar conversas ativas
+                document.querySelectorAll('.chat-group-item, .chat-individual-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                // Marcar como ativa
+                if (type === 'group') {
+                    document.querySelectorAll('.chat-group-item').forEach(item => {
+                        if (item.querySelector('.fw-medium').textContent.includes(titulo)) {
+                            item.classList.add('active');
+                        }
+                    });
+                }
+                
+                carregarMensagensConversa(id);
+            }
+        }
+
+        function carregarMensagensConversa(conversaId) {
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = '';
+            
+            if (!chatMessages[conversaId] || chatMessages[conversaId].length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-muted py-5">
+                        <i class="fa-solid fa-comments fa-2x mb-3"></i>
+                        <p>Nenhuma mensagem nesta conversa</p>
+                        <small>Seja o primeiro a enviar uma mensagem!</small>
+                    </div>
+                `;
+                return;
+            }
+            
+            chatMessages[conversaId].forEach(msg => {
+                const isSent = msg.from === 'admin';
+                const isSystem = msg.from === 'system';
+                const msgDiv = document.createElement('div');
+                
+                if (isSystem) {
+                    msgDiv.className = 'message';
+                    msgDiv.style.maxWidth = '100%';
+                    msgDiv.style.textAlign = 'center';
+                    msgDiv.innerHTML = `
+                        <div class="message-bubble" style="background: #f1f5f9; color: #64748b; font-size: 0.8rem;">
+                            <i class="fa-solid fa-info-circle me-1"></i> ${msg.text}
+                        </div>
+                        <div class="message-time text-center">${new Date(msg.timestamp).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div>
+                    `;
+                } else {
+                    msgDiv.className = `message ${isSent ? 'sent' : 'received'}`;
+                    
+                    const time = new Date(msg.timestamp).toLocaleTimeString('pt-BR', { 
+                        hour: '2-digit', 
+                        minute: '2-digit' 
+                    });
+                    
+                    msgDiv.innerHTML = `
+                        ${!isSent ? `<div class="message-user">${msg.fromName}</div>` : ''}
+                        <div class="message-bubble">${msg.text}</div>
+                        <div class="message-time">${time}</div>
+                    `;
+                }
+                
+                container.appendChild(msgDiv);
+            });
+            
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function sendMessage() {
+            if (!currentChatId) return;
+            
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            
+            if (!text) return;
+            
+            const newMessage = {
+                id: Date.now().toString(),
+                from: 'admin',
+                fromName: 'Você',
+                to: currentChatId,
+                text: text,
+                timestamp: new Date().toISOString(),
+                read: true
+            };
+            
+            if (!chatMessages[currentChatId]) {
+                chatMessages[currentChatId] = [];
+            }
+            
+            chatMessages[currentChatId].push(newMessage);
+            localStorage.setItem('chatMessages', JSON.stringify(chatMessages));
+            
+            input.value = '';
+            carregarMensagensConversa(currentChatId);
+        }
+
+        function updateUnreadCount() {
+            let totalUnread = 0;
+            
+            Object.keys(chatMessages).forEach(chatId => {
+                if (chatMessages[chatId]) {
+                    const unread = chatMessages[chatId].filter(m => !m.read && m.from !== 'admin').length;
+                    totalUnread += unread;
+                }
+            });
+            
+            // Atualizar badge no título da página
+            const badge = document.getElementById('chat-badge');
+            if (badge) {
+                if (totalUnread > 0) {
+                    badge.textContent = totalUnread;
+                    badge.style.display = 'block';
+                    
+                    // Atualizar título da página
+                    document.title = `(${totalUnread}) Chat da Equipe | SPEED SIGNS`;
+                } else {
+                    badge.style.display = 'none';
+                    document.title = 'Chat da Equipe | SPEED SIGNS';
+                }
+            }
+        }
+
+        function atualizarContadoresChat() {
+            const onlineCount = funcionarios.filter(f => f.online && f.id !== 'admin').length;
+            document.getElementById('online-count').textContent = `${onlineCount} online`;
+            document.getElementById('conversas-count').textContent = grupos.filter(g => g.isGroup).length;
+        }
+
+        // --- MODAIS ---
+        function abrirModalGrupo() {
+            const modal = new bootstrap.Modal(document.getElementById('modalGrupo'));
+            carregarMembrosParaGrupo();
+            modal.show();
+        }
+
+        function abrirModalFuncionario() {
+            const modal = new bootstrap.Modal(document.getElementById('modalFuncionario'));
+            modal.show();
+        }
+
+        function abrirModalSetor() {
+            const modal = new bootstrap.Modal(document.getElementById('modalSetor'));
+            modal.show();
+        }
+
+        function carregarMembrosParaGrupo() {
+            const container = document.getElementById('listaMembrosGrupo');
+            container.innerHTML = '';
+            
+            funcionarios.forEach(func => {
+                if (func.id === 'admin') return;
+                
+                const div = document.createElement('div');
+                div.className = 'form-check';
+                div.innerHTML = `
+                    <input class="form-check-input" type="checkbox" value="${func.id}" id="membro-${func.id}">
+                    <label class="form-check-label" for="membro-${func.id}">
+                        ${func.nome} (${func.cargo})
+                    </label>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function criarGrupo() {
+            const nome = document.getElementById('grupoNome').value;
+            const descricao = document.getElementById('grupoDescricao').value;
+            
+            if (!nome) {
+                Swal.fire('Atenção!', 'Digite o nome do grupo.', 'warning');
+                return;
+            }
+            
+            const checkboxes = document.querySelectorAll('#listaMembrosGrupo input[type="checkbox"]:checked');
+            const membrosIds = ['admin']; // Admin sempre faz parte
+            
+            checkboxes.forEach(cb => {
+                membrosIds.push(cb.value);
+            });
+            
+            const novoGrupo = {
+                id: 'grupo_' + Date.now(),
+                nome: nome,
+                descricao: descricao,
+                membros: membrosIds,
+                criadoPor: 'admin',
+                dataCriacao: new Date().toISOString(),
+                isGroup: true
+            };
+            
+            grupos.push(novoGrupo);
+            localStorage.setItem('chatGrupos', JSON.stringify(grupos));
+            
+            // Inicializar mensagens do grupo
+            if (!chatMessages[novoGrupo.id]) {
+                chatMessages[novoGrupo.id] = [];
+                localStorage.setItem('chatMessages', JSON.stringify(chatMessages));
+            }
+            
+            // Fechar modal
+            bootstrap.Modal.getInstance(document.getElementById('modalGrupo')).hide();
+            
+            // Limpar formulário
+            document.getElementById('formGrupo').reset();
+            
+            // Atualizar lista de conversas
+            carregarConversas();
+            
+            Swal.fire('Sucesso!', 'Grupo criado com sucesso!', 'success');
+        }
+
+        function salvarFuncionario() {
+            const nome = document.getElementById('funcionarioNome').value;
+            const cargo = document.getElementById('funcionarioCargo').value;
+            const email = document.getElementById('funcionarioEmail').value;
+            const setorId = document.getElementById('funcionarioSetor').value;
+            const isAdmin = document.getElementById('funcionarioAdmin').checked;
+            
+            if (!nome || !cargo || !email) {
+                Swal.fire('Atenção!', 'Preencha todos os campos obrigatórios.', 'warning');
+                return;
+            }
+            
+            const setor = setores.find(s => s.id === setorId);
+            
+            const novoFuncionario = {
+                id: 'func_' + Date.now(),
+                nome: nome,
+                cargo: cargo,
+                setor: setor ? setor.nome : 'Não definido',
+                online: false,
+                isAdmin: isAdmin,
+                email: email,
+                status: 'offline'
+            };
+            
+            funcionarios.push(novoFuncionario);
+            localStorage.setItem('chatFuncionarios', JSON.stringify(funcionarios));
+            
+            // Fechar modal
+            bootstrap.Modal.getInstance(document.getElementById('modalFuncionario')).hide();
+            
+            // Limpar formulário
+            document.getElementById('formFuncionario').reset();
+            
+            // Atualizar lista de funcionários
+            carregarFuncionarios();
+            
+            Swal.fire('Sucesso!', 'Funcionário adicionado com sucesso!', 'success');
+        }
+
+        function salvarSetor() {
+            const nome = document.getElementById('setorNome').value;
+            const descricao = document.getElementById('setorDescricao').value;
+            
+            if (!nome) {
+                Swal.fire('Atenção!', 'Digite o nome do setor.', 'warning');
+                return;
+            }
+            
+            const novoSetor = {
+                id: 'setor_' + Date.now(),
+                nome: nome,
+                descricao: descricao
+            };
+            
+            setores.push(novoSetor);
+            localStorage.setItem('chatSetores', JSON.stringify(setores));
+            
+            // Fechar modal
+            bootstrap.Modal.getInstance(document.getElementById('modalSetor')).hide();
+            
+            // Limpar formulário
+            document.getElementById('formSetor').reset();
+            
+            // Atualizar select de setores
+            carregarSetoresParaSelect();
+            
+            Swal.fire('Sucesso!', 'Setor adicionado com sucesso!', 'success');
+        }
+
+        // Funções placeholder para outros modais
+        function abrirModalPerfil() {
+            Swal.fire('Em desenvolvimento', 'Funcionalidade em desenvolvimento', 'info');
+        }
+
+        function abrirGerenciarFuncionarios() {
+            Swal.fire('Em desenvolvimento', 'Funcionalidade em desenvolvimento', 'info');
+        }
+
+        function abrirModalSetorFuncionario() {
+            Swal.fire('Em desenvolvimento', 'Funcionalidade em desenvolvimento', 'info');
+        }
+
+        function abrirModalAdicionarGrupo() {
+            Swal.fire('Em desenvolvimento', 'Funcionalidade em desenvolvimento', 'info');
+        }
+
+        function abrirModalExcluirGrupo() {
+            Swal.fire('Em desenvolvimento', 'Funcionalidade em desenvolvimento', 'info');
+        }
+
+        function gerenciarMembrosConversa() {
+            Swal.fire('Em desenvolvimento', 'Funcionalidade em desenvolvimento', 'info');
+        }
+
+        function tornarAdministrador() {
+            Swal.fire('Em desenvolvimento', 'Funcionalidade em desenvolvimento', 'info');
+        }
+
+        function sairDaConversa() {
+            if (!currentChatId) return;
+            
+            Swal.fire({
+                title: 'Sair da conversa?',
+                text: "Você não poderá ver as mensagens até ser adicionado novamente.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                confirmButtonText: 'Sim, sair'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Remover admin dos membros
+                    const conversa = grupos.find(g => g.id === currentChatId);
+                    if (conversa) {
+                        const index = conversa.membros.indexOf('admin');
+                        if (index > -1) {
+                            conversa.membros.splice(index, 1);
+                            localStorage.setItem('chatGrupos', JSON.stringify(grupos));
+                            
+                            // Limpar chat atual
+                            currentChatId = null;
+                            currentChatType = null;
+                            
+                            // Resetar interface
+                            document.getElementById('chat-current-title').textContent = 'Selecione uma conversa';
+                            document.getElementById('chat-info').textContent = '0 membros';
+                            document.getElementById('current-chat-icon').innerHTML = '<i class="fa-solid fa-users"></i>';
+                            document.getElementById('chat-input').disabled = true;
+                            document.getElementById('send-message-btn').disabled = true;
+                            document.getElementById('chat-options').style.display = 'none';
+                            
+                            document.getElementById('chat-messages').innerHTML = `
+                                <div class="text-center text-muted py-5">
+                                    <i class="fa-solid fa-comments fa-2x mb-3"></i>
+                                    <p>Selecione uma conversa para ver as mensagens</p>
+                                </div>
+                            `;
+                            
+                            // Atualizar conversas
+                            carregarConversas();
+                            
+                            Swal.fire('Sucesso!', 'Você saiu da conversa.', 'success');
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- FUNÇÕES DE DEMONSTRAÇÃO ---
+        function inicializarMensagensDemo() {
+            // Adicionar algumas mensagens de demonstração no grupo geral
+            if (!chatMessages['geral']) {
+                chatMessages['geral'] = [];
+            }
+            
+            if (chatMessages['geral'].length === 0) {
+                const mensagensDemo = [
+                    {
+                        id: '1',
+                        from: 'system',
+                        text: 'Bem-vindo ao chat da equipe!',
+                        timestamp: new Date(Date.now() - 3600000).toISOString(),
+                        read: true
+                    },
+                    {
+                        id: '2',
+                        from: 'tecnico1',
+                        fromName: 'João Silva',
+                        text: 'Bom dia pessoal! Alguém já chegou no escritório?',
+                        timestamp: new Date(Date.now() - 1800000).toISOString(),
+                        read: true
+                    },
+                    {
+                        id: '3',
+                        from: 'financeiro1',
+                        fromName: 'Carlos Oliveira',
+                        text: 'Bom dia! Acabei de chegar. Hoje temos reunião às 10h.',
+                        timestamp: new Date(Date.now() - 1700000).toISOString(),
+                        read: true
+                    },
+                    {
+                        id: '4',
+                        from: 'admin',
+                        fromName: 'Você',
+                        text: 'Bom dia a todos! Lembrando que hoje temos entrega do projeto X.',
+                        timestamp: new Date(Date.now() - 1600000).toISOString(),
+                        read: true
+                    }
+                ];
+                
+                mensagensDemo.forEach(msg => {
+                    chatMessages['geral'].push(msg);
+                });
+                
+                localStorage.setItem('chatMessages', JSON.stringify(chatMessages));
+            }
+            
+            // Adicionar mensagem de demonstração no grupo técnico
+            if (!chatMessages['tecnicos']) {
+                chatMessages['tecnicos'] = [];
+            }
+            
+            if (chatMessages['tecnicos'].length === 0) {
+                const mensagensDemo = [
+                    {
+                        id: '1',
+                        from: 'system',
+                        text: 'Grupo criado para discussões técnicas',
+                        timestamp: new Date(Date.now() - 86400000).toISOString(),
+                        read: true
+                    },
+                    {
+                        id: '2',
+                        from: 'tecnico1',
+                        fromName: 'João Silva',
+                        text: 'Pessoal, precisamos atualizar os drivers das impressoras.',
+                        timestamp: new Date(Date.now() - 43200000).toISOString(),
+                        read: true
+                    },
+                    {
+                        id: '3',
+                        from: 'tecnico2',
+                        fromName: 'Maria Santos',
+                        text: 'Vou fazer isso amanhã cedo.',
+                        timestamp: new Date(Date.now() - 40000000).toISOString(),
+                        read: true
+                    }
+                ];
+                
+                mensagensDemo.forEach(msg => {
+                    chatMessages['tecnicos'].push(msg);
+                });
+                
+                localStorage.setItem('chatMessages', JSON.stringify(chatMessages));
+            }
+        }
+
+        // --- ATUALIZAÇÕES AUTOMÁTICAS ---
+        setInterval(() => {
+            updateUnreadCount();
+            
+            // Simular mudanças de status online
+            funcionarios.forEach(func => {
+                if (func.id !== 'admin' && Math.random() > 0.7) {
+                    func.online = Math.random() > 0.3;
+                    func.status = func.online ? 'online' : 'offline';
+                }
+            });
+            localStorage.setItem('chatFuncionarios', JSON.stringify(funcionarios));
+            
+            // Atualizar lista de funcionários se houver mudanças
+            carregarFuncionarios();
+        }, 10000);
+
+        // Event listener para o Enter
+        document.getElementById('chat-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>

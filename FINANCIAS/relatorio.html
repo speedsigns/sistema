@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>SPEED SIGNS | Relatórios</title>
+
+    <!-- Bootstrap 5 + Font Awesome 6 + Google Fonts -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ========== VARIÁVEIS - IDENTIDADE COMUNICAÇÃO VISUAL ========== */
+        :root {
+            --primary-dark: #0a2540;
+            --primary-soft: #1e3a5f;
+            --accent-gold: #d4af37;
+            --accent-soft: #f8f3e0;
+            --gray-light: #f9fcff;
+            --border-light: #e2eaf2;
+            --text-body: #2d3e50;
+            --text-muted: #5f7a99;
+            --radius-card: 24px;
+            --radius-field: 12px;
+            --shadow-sm: 0 8px 20px -8px rgba(10,37,64,0.06);
+            --shadow-hover: 0 16px 28px -12px rgba(10,37,64,0.12);
+        }
+
+        * {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f3f7fc 0%, #f0f5fa 100%);
+            padding: 1.5rem 1rem;
+            min-height: 100vh;
+            color: var(--text-body);
+        }
+
+        /* ========== CARDS E CONTAINERS ========== */
+        .card-elegant {
+            background: white;
+            border-radius: var(--radius-card);
+            padding: 1.5rem 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: box-shadow 0.2s ease;
+        }
+
+        .card-elegant:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Cabeçalho da página */
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            gap: 0.8rem;
+        }
+
+        .brand-badge {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-soft) 100%);
+            color: white;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            letter-spacing: 0.02em;
+            box-shadow: 0 4px 10px rgba(10,37,64,0.12);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-badge i {
+            color: var(--accent-gold);
+            font-size: 0.9rem;
+        }
+
+        .date-chip {
+            background: white;
+            border-radius: 30px;
+            padding: 0.3rem 1.2rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--primary-dark);
+            border: 1px solid var(--border-light);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ========== ESTATÍSTICAS ========== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 18px;
+            padding: 1rem 1.2rem;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 2px 8px rgba(0,20,40,0.02);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--accent-gold);
+        }
+
+        .stat-info h4 {
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.03em;
+            margin-bottom: 0.2rem;
+        }
+
+        .stat-info span {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            line-height: 1.1;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(212, 175, 55, 0.08);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-gold);
+            font-size: 1.2rem;
+        }
+
+        /* ========== FILTROS ========== */
+        .filter-container {
+            background: white;
+            border-radius: 24px;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .form-label-sm {
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.10rem;
+            letter-spacing: 0.02em;
+        }
+
+        .form-control, .form-select {
+            border: 1.5px solid #e6ecf2;
+            border-radius: var(--radius-field);
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+            background-color: white;
+            transition: all 0.15s ease;
+            height: auto;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 3px rgba(212,175,55,0.12);
+            outline: none;
+        }
+
+        .btn-gold-outline {
+            border: 1.5px solid var(--accent-gold);
+            background: transparent;
+            color: var(--primary-dark);
+            border-radius: 30px;
+            padding: 0.3rem 1.2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+
+        .btn-gold-outline:hover {
+            background: var(--accent-soft);
+            border-color: #b89e5c;
+        }
+
+        .btn-primary-dark {
+            background: var(--primary-dark);
+            border: none;
+            border-radius: 30px;
+            padding: 0.4rem 1.2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+
+        .btn-primary-dark:hover {
+            background: var(--primary-soft);
+            transform: scale(0.98);
+        }
+
+        /* ========== TABELA ========== */
+        .table-card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem 1.2rem;
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+            overflow-x: auto;
+            overflow-y: visible;
+        }
+
+        .table-custom {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 4px;
+        }
+
+        .table-custom thead th {
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 0.4rem 0.6rem;
+            border: none;
+            border-bottom: 1.5px solid rgba(212,175,55,0.2);
+            white-space: nowrap;
+        }
+
+        .table-custom tbody tr {
+            background: white;
+            border-radius: 14px;
+            transition: all 0.12s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .table-custom tbody tr:hover {
+            background: #fbfeff;
+            box-shadow: 0 4px 10px rgba(10,37,64,0.04);
+        }
+
+        .table-custom td {
+            padding: 0.75rem 0.6rem;
+            vertical-align: middle;
+            font-size: 0.8rem;
+            border: none;
+            background: inherit;
+            word-break: break-word;
+        }
+
+        .table-custom td:first-child {
+            border-radius: 14px 0 0 14px;
+        }
+
+        .table-custom td:last-child {
+            border-radius: 0 14px 14px 0;
+            overflow: visible;
+            position: relative;
+        }
+
+        /* Truncamento seguro para células longas */
+        .table-custom td:nth-child(3) {
+            max-width: 160px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .table-custom td:nth-child(7) {
+            max-width: 120px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Badges de status */
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .badge-pago {
+            background: #ebf7eb;
+            color: #136b4a;
+            border-color: #c8e6c8;
+        }
+
+        .badge-pendente {
+            background: #fff7e6;
+            color: #996e00;
+            border-color: #ffe0a3;
+        }
+
+        .badge-parcial {
+            background: #fef3d9;
+            color: #7a6500;
+            border-color: #dacba4;
+        }
+
+        .badge-cancelado {
+            background: #fee9e7;
+            color: #a12b2b;
+            border-color: #fbc2c2;
+            text-decoration: line-through;
+        }
+
+        /* Botão de ações */
+        .btn-actions {
+            background: transparent;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: all 0.15s;
+            padding: 0;
+        }
+
+        .btn-actions:hover {
+            background: var(--accent-soft);
+            color: var(--primary-dark);
+        }
+
+        /* ========== DROPDOWN – 100% SEM ROLAGEM INTERNA ========== */
+        .dropdown-menu {
+            border-radius: 16px;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 10px 22px rgba(0,20,40,0.15);
+            padding: 0.4rem 0;
+            font-size: 0.8rem;
+            margin-top: 4px;
+            z-index: 9999 !important;
+            background: white;
+            
+            /* Remove QUALQUER restrição de altura e rolagem */
+            max-height: none !important;
+            height: auto !important;
+            overflow: visible !important;
+            overflow-y: visible !important;
+            overflow-x: visible !important;
+            
+            /* Estratégia fixed garante que o Popper não calcule limites */
+            position: fixed !important; 
+            /* O Popper sobrescreverá position, mas mantemos o !important como fallback */
+        }
+
+        .dropdown-item {
+            padding: 0.4rem 1rem;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .dropdown-item i {
+            width: 16px;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+
+        .dropdown-item:hover {
+            background: var(--accent-soft);
+        }
+
+        .dropdown {
+            position: relative;
+        }
+
+        /* Cupom térmico (impressão) */
+        @media print {
+            body * { visibility: hidden; height: 0; overflow: hidden; }
+            #receipt-area, #receipt-area * { visibility: visible; height: auto; overflow: visible; }
+            #receipt-area {
+                position: absolute;
+                left: 0; top: 0;
+                width: 100%;
+                background: white;
+                color: black;
+            }
+            .cupom-container {
+                width: 100%;
+                max-width: 80mm;
+                font-family: 'Courier New', monospace;
+                font-size: 12px;
+                line-height: 1.2;
+                padding: 5px 0;
+            }
+            .cupom-header, .cupom-footer { text-align: center; margin-bottom: 10px; }
+            .cupom-bold { font-weight: bold; }
+            .cupom-divider { border-top: 1px dashed #000; margin: 8px 0; }
+            .cupom-row { display: flex; justify-content: space-between; }
+        }
+
+        #receipt-area { display: none; }
+
+        /* Imagem O.S. (escondida) */
+        #os-image-container {
+            position: fixed;
+            top: -10000px;
+            left: -10000px;
+            width: 800px;
+            background: white;
+            padding: 25px;
+            z-index: 9999;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 2rem 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Ajustes responsivos finos */
+        @media (max-width: 992px) {
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+            .stat-info span {
+                font-size: 1rem;
+            }
+            .table-custom td:nth-child(3) {
+                max-width: 120px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem 0.8rem; }
+            .filter-container .row {
+                --bs-gutter-y: 0.5rem;
+            }
+            .btn-primary-dark, .btn-gold-outline {
+                padding: 0.3rem 0.8rem;
+                font-size: 0.7rem;
+            }
+            .brand-badge { font-size: 0.75rem; }
+            .date-chip { font-size: 0.7rem; }
+            /* Nenhuma regra para dropdown aqui – mantém sem rolagem */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== CABEÇALHO ========== -->
+    <div class="page-header">
+        <div class="d-flex align-items-center gap-2">
+            <span class="brand-badge">
+                <i class="fas fa-chart-line"></i> Relatórios • Speed Signs
+            </span>
+        </div>
+        <div class="date-chip">
+            <i class="fas fa-calendar-alt" style="color: var(--accent-gold);"></i>
+            <span id="currentDate"></span>
+            <span class="mx-1">•</span>
+            <i class="fas fa-arrow-left"></i>
+            <a href="financeiro.html" class="text-decoration-none text-reset">Voltar</a>
+        </div>
+    </div>
+
+    <!-- ========== ESTATÍSTICAS AVANÇADAS ========== -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-info">
+                <h4>Receita total</h4>
+                <span id="total-revenue">R$ 0,00</span>
+            </div>
+            <div class="stat-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-info">
+                <h4>Total recebido</h4>
+                <span id="total-received">R$ 0,00</span>
+            </div>
+            <div class="stat-icon"><i class="fas fa-coins"></i></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-info">
+                <h4>A receber</h4>
+                <span id="total-to-receive">R$ 0,00</span>
+            </div>
+            <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-info">
+                <h4>Total O.S.</h4>
+                <span id="total-os">0</span>
+            </div>
+            <div class="stat-icon"><i class="fas fa-hashtag"></i></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-info">
+                <h4>Ticket médio</h4>
+                <span id="avg-ticket">R$ 0,00</span>
+            </div>
+            <div class="stat-icon"><i class="fas fa-chart-pie"></i></div>
+        </div>
+    </div>
+
+    <!-- ========== FILTROS ========== -->
+    <div class="filter-container">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-2 col-sm-6">
+                <label class="form-label-sm">Data inicial</label>
+                <input type="date" class="form-control" id="filterDateStart" onchange="filtrarTabela()">
+            </div>
+            <div class="col-md-2 col-sm-6">
+                <label class="form-label-sm">Data final</label>
+                <input type="date" class="form-control" id="filterDateEnd" onchange="filtrarTabela()">
+            </div>
+            <div class="col-md-2 col-sm-6">
+                <label class="form-label-sm">Status</label>
+                <select class="form-select" id="filterStatus" onchange="filtrarTabela()">
+                    <option value="">Todos</option>
+                    <option value="Pago">Pago</option>
+                    <option value="Pendente">Pendente</option>
+                    <option value="Pago Parcial">Pago Parcial</option>
+                    <option value="Cancelado">Cancelado</option>
+                </select>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <label class="form-label-sm">Buscar cliente / O.S.</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="searchName" placeholder="Digite..." onkeyup="filtrarTabela()">
+                    <button class="btn btn-gold-outline" type="button" onclick="filtrarTabela()">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-auto col-sm-12 d-flex justify-content-md-end justify-content-start gap-1 mt-2 mt-md-50">
+                <button class="btn btn-primary-dark btn-sm" onclick="gerarPDFRelatorio()">
+                    <i class="fas fa-file-pdf me-1"></i> PDF
+                </button>
+                <button class="btn btn-primary-dark btn-sm" onclick="exportarExcel()">
+                    <i class="fas fa-file-excel me-1"></i> Excel
+                </button>
+                <button class="btn btn-primary-dark btn-sm" onclick="imprimirRelatorio()">
+                    <i class="fas fa-print me-1"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== TABELA DE ORDENS DE SERVIÇO ========== -->
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table-custom">
+                <thead>
+                    <tr>
+                        <th>O.S.</th>
+                        <th>Data</th>
+                        <th>Cliente</th>
+                        <th>WhatsApp</th>
+                        <th>Status</th>
+                        <th>Valor total</th>
+                        <th>Detalhes</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- preenchido via js -->
+                </tbody>
+            </table>
+        </div>
+        <div id="no-results" class="no-results" style="display: none;">
+            <i class="fas fa-search fa-2x mb-2" style="color: var(--text-muted);"></i>
+            <p class="small mb-0">Nenhuma Ordem de Serviço encontrada.</p>
+        </div>
+    </div>
+
+    <!-- ========== CONTAINER PARA GERAR IMAGEM DA O.S. ========== -->
+    <div id="os-image-container">
+        <div style="border: 2px solid var(--primary-dark); padding: 18px; background: white;">
+            <div style="text-align: center; margin-bottom: 15px;">
+                <h2 style="color: var(--primary-dark); margin: 0; font-size: 1.8rem;">SPEED SIGNS</h2>
+                <p style="color: var(--primary-soft); margin: 3px 0; font-size: 0.9rem;">Gestão de Serviços</p>
+                <p style="color: var(--text-muted); font-size: 0.7rem;">CNPJ: 48.036.272/0001-78 | (85) 98796-3340</p>
+            </div>
+            <div style="border-top: 2px dashed var(--primary-dark); padding-top: 12px; margin-bottom: 12px;">
+                <div style="display: flex; justify-content: space-between;">
+                    <div><strong style="font-size: 0.8rem;">ORDEM DE SERVIÇO:</strong><br><span id="img-protocolo" style="font-size: 1.1rem; font-weight: bold;">#0000</span></div>
+                    <div style="text-align: right;"><strong style="font-size: 0.8rem;">DATA:</strong><br><span id="img-data" style="font-size: 0.9rem;">00/00/0000</span></div>
+                </div>
+            </div>
+            <div style="margin-bottom: 12px;"><strong style="font-size: 0.8rem;">CLIENTE:</strong><br><span id="img-cliente" style="font-size: 0.95rem;"></span></div>
+            <div style="border-top: 1px solid var(--border-light); padding-top: 12px; margin-bottom: 12px;">
+                <strong style="font-size: 0.8rem;">DESCRIÇÃO DO SERVIÇO:</strong><br>
+                <p id="img-descricao" style="margin: 6px 0; font-size: 0.85rem;"></p>
+            </div>
+            <div style="border-top: 2px solid var(--primary-dark); padding-top: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div><strong style="font-size: 0.8rem;">STATUS:</strong><br><span id="img-status" style="font-weight: bold; font-size: 0.9rem;"></span></div>
+                    <div style="text-align: right;"><strong style="font-size: 0.8rem;">VALOR TOTAL:</strong><br><span id="img-valor" style="font-size: 1.3rem; font-weight: bold; color: #16a34a;"></span></div>
+                </div>
+                <div id="img-parcial-info" style="margin-top: 8px; color: #7a6500; font-weight: 600; font-size: 0.8rem;"></div>
+            </div>
+            <div style="border-top: 1px dashed var(--text-muted); padding-top: 12px; margin-top: 15px; text-align: center;">
+                <p style="color: var(--text-muted); font-size: 0.65rem;">Documento gerado eletronicamente</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== ÁREA DE IMPRESSÃO DO CUPOM TÉRMICO ========== -->
+    <div id="receipt-area">
+        <div class="cupom-container">
+            <div class="cupom-header">
+                <div class="cupom-bold" style="font-size: 1.1rem;">SPEED SIGNS</div>
+                <div style="font-size: 0.75rem;">Gestão de Serviços</div>
+                <div style="font-size: 0.7rem;">CNPJ: 48.036.272/0001-78</div>
+                <div style="font-size: 0.7rem;">(85) 98796-3340</div>
+            </div>
+            <div class="cupom-divider" style="border-top: 1px dashed #000; margin: 6px 0;"></div>
+            <div class="cupom-row" style="display: flex; justify-content: space-between; font-size: 0.75rem;">
+                <span>DATA:</span><span id="cp-data"></span>
+            </div>
+            <div class="cupom-row" style="display: flex; justify-content: space-between; font-size: 0.75rem;">
+                <span>HORA:</span><span id="cp-hora"></span>
+            </div>
+            <div class="cupom-row" style="display: flex; justify-content: space-between; font-size: 0.75rem;">
+                <span class="cupom-bold">O.S.:</span><span class="cupom-bold" id="cp-protocolo"></span>
+            </div>
+            <div class="cupom-divider" style="border-top: 1px dashed #000; margin: 6px 0;"></div>
+            <div style="font-size: 0.75rem;"><span class="cupom-bold">CLIENTE:</span><br><span id="cp-cliente"></span></div>
+            <div class="cupom-divider" style="border-top: 1px dashed #000; margin: 6px 0;"></div>
+            <div style="font-size: 0.75rem;"><span class="cupom-bold">DESCRIÇÃO:</span><br><span id="cp-descricao"></span></div>
+            <div class="cupom-divider" style="border-top: 1px dashed #000; margin: 6px 0;"></div>
+            <div class="cupom-row cupom-bold" style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                <span>TOTAL:</span><span id="cp-valor"></span>
+            </div>
+            <div class="cupom-row" style="display: flex; justify-content: space-between; font-size: 0.7rem;">
+                <span>Status:</span><span id="cp-status"></span>
+            </div>
+            <div id="cp-parcial" class="cupom-row" style="display: none; justify-content: space-between; font-size: 0.7rem;">
+                <span>Pago:</span><span id="cp-pago"></span>
+                <span>Restante:</span><span id="cp-restante"></span>
+            </div>
+            <div class="cupom-divider" style="border-top: 1px dashed #000; margin: 6px 0;"></div>
+            <div class="cupom-footer" style="text-align: center; font-size: 0.65rem;">
+                <small>OBRIGADO PELA PREFERÊNCIA!</small><br>
+                <small>Documento sem valor fiscal</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+    <script>
+        // ========== DADOS ==========
+        let transacoes = JSON.parse(localStorage.getItem('sistFinData')) || [];
+
+        // ========== FORMATAÇÃO ==========
+        function formatMoeda(valor) {
+            return parseFloat(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function formatDataBR(dataStr) {
+            if (!dataStr) return '';
+            const [ano, mes, dia] = dataStr.split('-');
+            return `${dia}/${mes}/${ano}`;
+        }
+
+        // ========== ESTATÍSTICAS COMPLETAS ==========
+        function atualizarEstatisticas() {
+            let receitaTotal = 0;
+            let totalRecebido = 0;
+            let totalAReceber = 0;
+            let countOS = transacoes.length;
+            let countNaoCancelados = 0;
+
+            transacoes.forEach(t => {
+                if (t.status !== 'Cancelado') {
+                    receitaTotal += t.valor || 0;
+                    countNaoCancelados++;
+                    
+                    if (t.status === 'Pago') {
+                        totalRecebido += t.valor || 0;
+                    } else if (t.status === 'Pago Parcial' && t.parcial) {
+                        totalRecebido += t.valorPago || 0;
+                        totalAReceber += t.valorRestante || 0;
+                    } else if (t.status === 'Pendente') {
+                        totalAReceber += t.valor || 0;
+                    }
+                }
+            });
+
+            const ticketMedio = countNaoCancelados > 0 ? receitaTotal / countNaoCancelados : 0;
+
+            document.getElementById('total-revenue').innerText = formatMoeda(receitaTotal);
+            document.getElementById('total-received').innerText = formatMoeda(totalRecebido);
+            document.getElementById('total-to-receive').innerText = formatMoeda(totalAReceber);
+            document.getElementById('total-os').innerText = countOS;
+            document.getElementById('avg-ticket').innerText = formatMoeda(ticketMedio);
+        }
+
+        // ========== FILTRAGEM E RENDERIZAÇÃO DA TABELA ==========
+        function filtrarTabela() {
+            const termo = document.getElementById('searchName').value.toLowerCase();
+            const statusFilter = document.getElementById('filterStatus').value;
+            const dataInicio = document.getElementById('filterDateStart').value;
+            const dataFim = document.getElementById('filterDateEnd').value;
+
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            const filtrados = transacoes.filter(t => {
+                const matchTexto = (t.cliente?.toLowerCase().includes(termo) || 
+                                   t.protocolo?.toLowerCase().includes(termo) ||
+                                   (t.telefone && t.telefone.includes(termo)));
+                const matchStatus = statusFilter ? t.status === statusFilter : true;
+                let matchData = true;
+                if (dataInicio && dataFim && t.data) {
+                    const dataOS = new Date(t.data + 'T00:00:00');
+                    const inicio = new Date(dataInicio + 'T00:00:00');
+                    const fim = new Date(dataFim + 'T23:59:59');
+                    matchData = dataOS >= inicio && dataOS <= fim;
+                }
+                return matchTexto && matchStatus && matchData;
+            }).sort((a, b) => new Date(b.data) - new Date(a.data));
+
+            if (filtrados.length === 0) {
+                document.getElementById('no-results').style.display = 'block';
+                return;
+            }
+            document.getElementById('no-results').style.display = 'none';
+
+            filtrados.forEach(t => {
+                const tr = document.createElement('tr');
+
+                let badgeClass = '';
+                let badgeIcon = '';
+                if (t.status === 'Pago') {
+                    badgeClass = 'badge-pago';
+                    badgeIcon = '<i class="fas fa-check-circle"></i>';
+                } else if (t.status === 'Pendente') {
+                    badgeClass = 'badge-pendente';
+                    badgeIcon = '<i class="fas fa-clock"></i>';
+                } else if (t.status === 'Pago Parcial') {
+                    badgeClass = 'badge-parcial';
+                    badgeIcon = '<i class="fas fa-flag"></i>';
+                } else {
+                    badgeClass = 'badge-cancelado';
+                    badgeIcon = '<i class="fas fa-ban"></i>';
+                }
+
+                let detalhesHtml = '';
+                if (t.parcial && t.status === 'Pago Parcial') {
+                    detalhesHtml = `<span class="small text-muted">Pago: ${formatMoeda(t.valorPago)}<br>Restante: ${formatMoeda(t.valorRestante)}</span>`;
+                } else if (t.status === 'Pendente') {
+                    detalhesHtml = `<span class="small text-warning">Aguardando</span>`;
+                } else if (t.status === 'Pago') {
+                    detalhesHtml = `<span class="small text-success">Integral</span>`;
+                }
+
+                tr.innerHTML = `
+                    <td><span class="fw-bold small text-muted">${t.protocolo ? (t.protocolo.startsWith('#') ? t.protocolo : '#' + t.protocolo) : '---'}</span></td>
+                    <td>${t.data ? formatDataBR(t.data) : ''}</td>
+                    <td class="fw-medium" title="${t.cliente || ''}">${t.cliente || ''}</td>
+                    <td>${t.telefone ? `<a href="tel:${t.telefone}" class="text-decoration-none small"><i class="fab fa-whatsapp text-success me-1"></i>${t.telefone}</a>` : '<span class="text-muted small">---</span>'}</td>
+                    <td><span class="badge-status ${badgeClass}">${badgeIcon} ${t.status}</span></td>
+                    <td class="fw-bold">${formatMoeda(t.valor)}</td>
+                    <td>${detalhesHtml}</td>
+                    <td class="text-center">
+                        <div class="dropdown">
+                            <button class="btn btn-actions" type="button" data-bs-toggle="dropdown" data-bs-boundary="window" data-bs-popper-config='{"strategy":"fixed"}'>
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><button class="dropdown-item" onclick="editarTransacao('${t.id}')"><i class="fas fa-pen text-primary"></i> Editar</button></li>
+                                <li><button class="dropdown-item" onclick="baixarOS('${t.id}')"><i class="fas fa-download text-primary"></i> Baixar PDF</button></li>
+                                <li><button class="dropdown-item" onclick="baixarOSImagem('${t.id}')"><i class="fas fa-image text-primary"></i> Baixar Imagem</button></li>
+                                <li><button class="dropdown-item" onclick="imprimirCupom('${t.id}')"><i class="fas fa-print text-primary"></i> Imprimir Cupom</button></li>
+                                <li><button class="dropdown-item" onclick="enviarWhatsApp('${t.id}')"><i class="fab fa-whatsapp text-success"></i> Enviar WhatsApp</button></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><button class="dropdown-item text-danger" onclick="deletarTransacao('${t.id}')"><i class="fas fa-trash"></i> Excluir</button></li>
+                            </ul>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ========== AÇÕES ==========
+        function editarTransacao(id) {
+            window.location.href = `novaos.html?edit=${id}`;
+        }
+
+        function deletarTransacao(id) {
+            Swal.fire({
+                title: 'Excluir O.S.?',
+                text: "Esta ação não pode ser revertida!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                confirmButtonText: 'Sim, excluir',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    transacoes = transacoes.filter(t => t.id != id);
+                    localStorage.setItem('sistFinData', JSON.stringify(transacoes));
+                    atualizarEstatisticas();
+                    filtrarTabela();
+                    Swal.fire({ icon: 'success', title: 'Excluído!', text: 'O.S. removida.', timer: 1500, showConfirmButton: false });
+                }
+            });
+        }
+
+        // ========== PDF DA O.S. ==========
+        function baixarOS(id) {
+            const t = transacoes.find(x => x.id == id);
+            if (!t) return;
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(20);
+            doc.text("SPEED SIGNS", 20, 20);
+            doc.setFontSize(9);
+            doc.setTextColor(100);
+            doc.setFont("helvetica", "normal");
+            doc.text("Gestão de Serviços", 20, 26);
+            doc.setDrawColor(220);
+            doc.line(20, 30, 190, 30);
+            doc.setFontSize(8);
+            doc.setTextColor(150);
+            doc.text("ORDEM DE SERVIÇO", 140, 18);
+            doc.text("EMISSÃO", 175, 18);
+            doc.setTextColor(0);
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "bold");
+            doc.text(t.protocolo, 140, 23);
+            doc.text(formatDataBR(t.data), 175, 23);
+            doc.setFontSize(9);
+            doc.setTextColor(100);
+            doc.text("CLIENTE", 20, 42);
+            doc.setFontSize(11);
+            doc.setTextColor(0);
+            doc.setFont("helvetica", "normal");
+            doc.text(t.cliente, 20, 48);
+            if (t.telefone) { doc.setFontSize(8); doc.setTextColor(100); doc.text(t.telefone, 20, 54); }
+            doc.setFontSize(9);
+            doc.setTextColor(100);
+            doc.setFont("helvetica", "bold");
+            doc.text("DESCRIÇÃO DO SERVIÇO", 20, 68);
+            doc.line(20, 70, 190, 70);
+            doc.setFontSize(10);
+            doc.setTextColor(50);
+            doc.setFont("helvetica", "normal");
+            const splitDesc = doc.splitTextToSize(t.descricao, 170);
+            doc.text(splitDesc, 20, 78);
+            let yPos = 78 + (splitDesc.length * 5) + 12;
+            doc.line(20, yPos, 190, yPos);
+            yPos += 12;
+            doc.setFontSize(9);
+            doc.setTextColor(100);
+            doc.text("STATUS", 20, yPos);
+            doc.setFontSize(10);
+            doc.setTextColor(0);
+            doc.setFont("helvetica", "bold");
+            doc.text(t.status.toUpperCase(), 20, yPos + 5);
+            if (t.parcial && t.status === 'Pago Parcial') {
+                doc.setFontSize(8);
+                doc.setTextColor(100);
+                doc.text(`Pago: ${formatMoeda(t.valorPago)}`, 20, yPos + 12);
+                doc.text(`Restante: ${formatMoeda(t.valorRestante)}`, 20, yPos + 18);
+            }
+            doc.setFontSize(9);
+            doc.setTextColor(100);
+            doc.text("VALOR TOTAL", 150, yPos);
+            doc.setFontSize(14);
+            doc.setTextColor(0);
+            doc.text(formatMoeda(t.valor), 150, yPos + 6);
+            doc.setFontSize(7);
+            doc.setTextColor(180);
+            doc.text("Documento gerado eletronicamente.", 105, 280, null, null, "center");
+            doc.save(`OS_${t.protocolo.replace('#','')}.pdf`);
+        }
+
+        // ========== BAIXAR IMAGEM ==========
+        function baixarOSImagem(id) {
+            const t = transacoes.find(x => x.id == id);
+            if (!t) return;
+            document.getElementById('img-protocolo').innerText = t.protocolo;
+            document.getElementById('img-data').innerText = formatDataBR(t.data);
+            document.getElementById('img-cliente').innerText = t.cliente;
+            document.getElementById('img-descricao').innerText = t.descricao;
+            document.getElementById('img-valor').innerText = formatMoeda(t.valor);
+            document.getElementById('img-status').innerText = t.status.toUpperCase();
+            const parcialInfo = document.getElementById('img-parcial-info');
+            if (t.parcial && t.status === 'Pago Parcial') {
+                parcialInfo.innerText = `Pago: ${formatMoeda(t.valorPago)}  |  Restante: ${formatMoeda(t.valorRestante)}`;
+            } else {
+                parcialInfo.innerText = '';
+            }
+            html2canvas(document.getElementById('os-image-container'), { backgroundColor: '#fff', scale: 1.8 }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `OS_${t.protocolo.replace('#','')}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                Swal.fire({ icon: 'success', title: 'Imagem Gerada!', timer: 2000, showConfirmButton: false });
+            });
+        }
+
+        // ========== IMPRIMIR CUPOM TÉRMICO ==========
+        function imprimirCupom(id) {
+            const t = transacoes.find(x => x.id == id);
+            if (!t) return;
+            document.getElementById('cp-data').innerText = formatDataBR(t.data);
+            document.getElementById('cp-hora').innerText = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('cp-protocolo').innerText = t.protocolo;
+            document.getElementById('cp-cliente').innerText = t.cliente.toUpperCase();
+            document.getElementById('cp-descricao').innerText = t.descricao;
+            document.getElementById('cp-valor').innerText = formatMoeda(t.valor);
+            document.getElementById('cp-status').innerText = t.status.toUpperCase();
+            const parcialDiv = document.getElementById('cp-parcial');
+            if (t.parcial && t.status === 'Pago Parcial') {
+                document.getElementById('cp-pago').innerText = formatMoeda(t.valorPago);
+                document.getElementById('cp-restante').innerText = formatMoeda(t.valorRestante);
+                parcialDiv.style.display = 'flex';
+            } else {
+                parcialDiv.style.display = 'none';
+            }
+            document.getElementById('receipt-area').style.display = 'block';
+            window.print();
+            document.getElementById('receipt-area').style.display = 'none';
+        }
+
+        // ========== ENVIAR WHATSAPP ==========
+        function enviarWhatsApp(id) {
+            const t = transacoes.find(x => x.id == id);
+            if (!t) return;
+            let mensagem = `*SPEED SIGNS - O.S. ${t.protocolo}*\n\n*Cliente:* ${t.cliente}\n*Data:* ${formatDataBR(t.data)}\n*Descrição:* ${t.descricao}\n*Valor total:* ${formatMoeda(t.valor)}`;
+            if (t.parcial && t.status === 'Pago Parcial') {
+                mensagem += `\n*Pago:* ${formatMoeda(t.valorPago)}\n*Restante:* ${formatMoeda(t.valorRestante)}`;
+            }
+            mensagem += `\n*Status:* ${t.status}\n\n_Documento gerado automaticamente_`;
+            const numero = t.telefone ? t.telefone.replace(/\D/g, '') : '';
+            if (numero) window.open(`https://wa.me/55${numero}?text=${encodeURIComponent(mensagem)}`, '_blank');
+            else Swal.fire({ icon: 'warning', title: 'Atenção!', text: 'Número de WhatsApp não informado.' });
+        }
+
+        // ========== EXPORTAÇÕES ==========
+        function gerarPDFRelatorio() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.setFontSize(16);
+            doc.setFont("helvetica", "bold");
+            doc.text("RELATÓRIO DE ORDENS DE SERVIÇO", 20, 15);
+            doc.setFontSize(8);
+            doc.setFont("helvetica", "normal");
+            doc.text(`SPEED SIGNS - Emissão: ${new Date().toLocaleDateString('pt-BR')}`, 20, 22);
+            let yOffset = 28;
+            const filtros = [];
+            if (document.getElementById('searchName').value) filtros.push(`Busca: "${document.getElementById('searchName').value}"`);
+            if (document.getElementById('filterStatus').value) filtros.push(`Status: ${document.getElementById('filterStatus').value}`);
+            if (filtros.length) {
+                doc.text(`Filtros: ${filtros.join(' | ')}`, 20, yOffset);
+                yOffset += 6;
+            }
+            const tableData = transacoes.map(t => [
+                t.protocolo,
+                formatDataBR(t.data),
+                t.cliente.substring(0, 28),
+                t.status,
+                formatMoeda(t.valor)
+            ]);
+            doc.autoTable({
+                head: [['O.S.', 'Data', 'Cliente', 'Status', 'Valor']],
+                body: tableData,
+                startY: yOffset,
+                theme: 'grid',
+                headStyles: { fillColor: [10, 37, 64], textColor: 255, fontStyle: 'bold', fontSize: 8 },
+                styles: { fontSize: 7 }
+            });
+            doc.save(`Relatorio_OS_${new Date().toISOString().split('T')[0]}.pdf`);
+        }
+
+        function exportarExcel() {
+            const dados = transacoes.map(t => ({
+                'O.S.': t.protocolo,
+                'Data': formatDataBR(t.data),
+                'Cliente': t.cliente,
+                'Telefone': t.telefone || '',
+                'Descrição': t.descricao,
+                'Status': t.status,
+                'Valor Total': t.valor,
+                'Pago': t.parcial ? t.valorPago : (t.status === 'Pago' ? t.valor : 0),
+                'Restante': t.parcial ? t.valorRestante : (t.status === 'Pendente' ? t.valor : 0)
+            }));
+            const ws = XLSX.utils.json_to_sheet(dados);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Relatório OS");
+            XLSX.writeFile(wb, `Relatorio_OS_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        function imprimirRelatorio() {
+            window.print();
+        }
+
+        // ========== INICIALIZAÇÃO ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            const hoje = new Date();
+            const primeiroDia = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+            document.getElementById('filterDateStart').value = primeiroDia.toISOString().split('T')[0];
+            document.getElementById('filterDateEnd').value = hoje.toISOString().split('T')[0];
+            document.getElementById('currentDate').innerText = hoje.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+            atualizarEstatisticas();
+            filtrarTabela();
+        });
+
+        setInterval(() => {
+            const novos = JSON.parse(localStorage.getItem('sistFinData')) || [];
+            if (JSON.stringify(novos) !== JSON.stringify(transacoes)) {
+                transacoes = novos;
+                atualizarEstatisticas();
+                filtrarTabela();
+            }
+        }, 3000);
+    </script>
+</body>
+</html>

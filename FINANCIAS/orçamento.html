@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>SPEED SIGNS | Orçamento Profissional</title>
+
+    <!-- Bootstrap 5 (somente grid e utilitários, mas não interfere) + Font Awesome + Google Fonts -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- jsPDF e html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+    <style>
+        /* ========== VARIÁVEIS - IDENTIDADE VISUAL AZUL & DOURADO ========== */
+        :root {
+            --primary-dark: #0a2540;
+            --primary-soft: #1e3a5f;
+            --accent-gold: #d4af37;
+            --accent-soft: #f8f3e0;
+            --gray-light: #f9fcff;
+            --border-light: #e2eaf2;
+            --text-body: #2d3e50;
+            --text-muted: #5f7a99;
+            --radius-card: 24px;
+            --radius-field: 12px;
+            --radius-button: 40px;
+            --shadow-sm: 0 8px 20px -8px rgba(10,37,64,0.06);
+            --shadow-hover: 0 16px 28px -12px rgba(10,37,64,0.12);
+            --bg-gradient: linear-gradient(145deg, #f3f7fc 0%, #f0f5fa 100%);
+        }
+
+        * {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+            color: var(--text-body);
+        }
+
+        /* ========== CONTAINER PRINCIPAL (CARD) ========== */
+        .container-custom {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--radius-card);
+            padding: 2.2rem 2.2rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: box-shadow 0.2s ease;
+        }
+        .container-custom:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* ========== CABEÇALHO COM LOGO ========== */
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1.5px solid var(--border-light);
+            margin-bottom: 1.8rem;
+            flex-wrap: wrap;
+        }
+
+        .logo-wrapper {
+            position: relative;
+            border: 2px dashed var(--border-light);
+            border-radius: 18px;
+            padding: 12px;
+            min-width: 170px;
+            min-height: 95px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+            transition: border-color 0.2s;
+            background: white;
+        }
+        .logo-wrapper:hover {
+            border-color: var(--accent-gold);
+        }
+
+        .logo-img {
+            max-width: 160px;
+            max-height: 80px;
+            object-fit: contain;
+        }
+
+        .logo-spinner {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 3px solid var(--accent-soft);
+            border-top-color: var(--accent-gold);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .company-info h1 {
+            margin: 0 0 6px 0;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            letter-spacing: -0.02em;
+            line-height: 1;
+        }
+        .company-info p {
+            margin: 2px 0;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        .company-info strong {
+            color: var(--primary-soft);
+            font-weight: 700;
+        }
+
+        /* ========== BADGE DOURADA (CABEÇALHO DO ORÇAMENTO) ========== */
+        .orcamento-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: var(--accent-soft);
+            padding: 0.8rem 1.8rem;
+            border-radius: 50px;
+            border: 1px solid var(--accent-gold);
+            flex-wrap: wrap;
+        }
+
+        .orcamento-title h2 {
+            margin: 0;
+            color: var(--primary-dark);
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .orcamento-meta {
+            font-size: 0.75rem;
+            color: var(--primary-soft);
+            font-weight: 600;
+            display: flex;
+            gap: 1.5rem;
+        }
+        .orcamento-meta i {
+            color: var(--accent-gold);
+            margin-right: 4px;
+        }
+
+        /* ========== TÍTULOS DAS SEÇÕES ========== */
+        h3 {
+            margin: 2rem 0 1rem 0;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-left: 5px solid var(--accent-gold);
+            padding-left: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        h3 i {
+            color: var(--accent-gold);
+            font-size: 0.9rem;
+        }
+
+        /* ========== FORMULÁRIO ========== */
+        .grid-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem 1.2rem;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .field label {
+            margin-bottom: 0.3rem;
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        input, select, textarea {
+            height: 44px;
+            padding: 0 1rem;
+            border-radius: var(--radius-field);
+            border: 1.5px solid var(--border-light);
+            font-size: 0.85rem;
+            color: var(--text-body);
+            background: white;
+            width: 100%;
+            transition: all 0.15s;
+            font-family: 'Inter', sans-serif;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 3px rgba(212,175,55,0.1);
+            outline: none;
+        }
+        textarea {
+            height: auto;
+            padding: 0.8rem 1rem;
+            resize: vertical;
+        }
+
+        .input-error {
+            border: 2px solid #dc2626 !important;
+            background-color: #fef2f2 !important;
+        }
+
+        /* ========== TABELA DE ITENS ========== */
+        .table-items {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+            margin-top: 0.5rem;
+        }
+
+        .table-items th {
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 0.5rem 0.6rem;
+            border-bottom: 1.5px solid rgba(212,175,55,0.25);
+            white-space: nowrap;
+        }
+
+        .table-items td {
+            background: white;
+            padding: 0.7rem 0.6rem;
+            border-radius: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            vertical-align: middle;
+            border: 1px solid transparent;
+            transition: all 0.15s;
+        }
+
+        .table-items tr:hover td {
+            background: #fbfeff;
+            border-color: var(--border-light);
+            box-shadow: 0 6px 12px rgba(10,37,64,0.04);
+        }
+
+        .desc-cell {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .img-preview-item {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid var(--accent-soft);
+            background: #f1f5f9;
+            flex-shrink: 0;
+        }
+
+        .dimensoes-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            background: #f8fafc;
+            border: 1.5px solid var(--border-light);
+            padding: 4px 6px;
+            border-radius: 14px;
+            width: 100%;
+        }
+
+        .dim-input {
+            width: 52px !important;
+            height: 32px !important;
+            text-align: center;
+            border: 1px solid #e2e8f0 !important;
+            padding: 0 2px !important;
+            font-weight: 600;
+            font-size: 0.8rem;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .unit {
+            font-size: 0.7rem;
+            color: #64748b;
+            font-weight: 700;
+            width: 24px;
+            text-align: left;
+        }
+
+        .btn-attach {
+            background: white;
+            color: var(--primary-dark);
+            border: 1.5px solid var(--border-light);
+            border-radius: 30px;
+            padding: 0.25rem 0.9rem;
+            font-size: 0.65rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+        }
+        .btn-attach i {
+            color: var(--accent-gold);
+        }
+        .btn-attach:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent-gold);
+        }
+
+        .btn-danger {
+            background: #fee2e2;
+            border: none;
+            color: #dc2626;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+            padding: 0;
+        }
+        .btn-danger:hover {
+            background: #fecaca;
+            color: #b91c1c;
+            transform: scale(0.95);
+        }
+
+        /* ========== BOTÕES PRINCIPAIS ========== */
+        .btn-primary {
+            background: var(--primary-dark);
+            border: none;
+            border-radius: var(--radius-button);
+            padding: 0.6rem 1.8rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: white;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid transparent;
+        }
+        .btn-primary:hover {
+            background: var(--primary-soft);
+            transform: scale(0.98);
+            border-color: var(--accent-gold);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid var(--accent-gold);
+            color: var(--primary-dark);
+            border-radius: var(--radius-button);
+            padding: 0.5rem 1.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-outline:hover {
+            background: var(--accent-soft);
+            border-color: #b89e5c;
+        }
+
+        .btn-success {
+            background: #16a34a;
+            border: none;
+            border-radius: var(--radius-button);
+            padding: 0.6rem 1.8rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-success:hover {
+            background: #15803d;
+            transform: scale(0.98);
+        }
+
+        /* ========== ÁREA TOTAL – TOTALMENTE REFINADA ========== */
+        .total-area {
+            background: white;
+            border-radius: 60px;
+            padding: 0.8rem 1.8rem;
+            margin-top: 2.2rem;
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 1.2rem;
+        }
+
+        .total-area .field {
+            width: 90px;
+        }
+        .total-area .field input {
+            height: 38px;
+            padding: 0 0.5rem;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .total-final {
+            background: var(--primary-dark);
+            padding: 0.35rem 1.8rem;
+            border-radius: 50px;
+            color: white;
+            text-align: center;
+            min-width: 180px;
+            box-shadow: inset 0 -2px 0 rgba(0,0,0,0.1);
+        }
+        .total-final small {
+            font-size: 0.5rem;
+            opacity: 0.85;
+            display: block;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            margin-bottom: 2px;
+        }
+        .total-final span {
+            font-size: 1.5rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .btn-preview {
+            background: var(--primary-dark);
+            border: 1px solid var(--accent-gold);
+            border-radius: 50px;
+            padding: 0.35rem 1.2rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: white;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+            letter-spacing: 0.3px;
+        }
+        .btn-preview i {
+            font-size: 2.0rem;
+            color: var(--accent-gold);
+            
+        }
+        .btn-preview:hover {
+            background: var(--primary-soft);
+            border-color: #fff0c0;
+            transform: scale(0.97);
+        }
+
+        /* ========== HISTÓRICO ========== */
+        .history-section {
+            margin-top: 3rem;
+            border-top: 2px dashed var(--border-light);
+            padding-top: 2rem;
+        }
+
+        .history-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            border: 1.5px solid var(--border-light);
+            border-radius: 50px;
+            padding: 0.1rem 0.1rem 0.1rem 1.2rem;
+            width: 300px;
+            transition: border-color 0.15s;
+        }
+        .search-field:focus-within {
+            border-color: var(--accent-gold);
+        }
+        .search-field input {
+            border: none;
+            height: 40px;
+            padding: 0;
+            background: transparent;
+            font-size: 0.8rem;
+        }
+        .search-field input:focus {
+            box-shadow: none;
+        }
+        .search-field button {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            padding: 0 12px;
+            font-size: 0.9rem;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 6px;
+            font-size: 0.8rem;
+        }
+        .history-table th {
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 0.5rem;
+            border-bottom: 1.5px solid rgba(212,175,55,0.2);
+        }
+        .history-table td {
+            background: white;
+            padding: 0.8rem 0.8rem;
+            border-radius: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            vertical-align: middle;
+        }
+        .history-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+        .btn-edit {
+            background: #f59e0b;
+            border: none;
+            border-radius: 30px;
+            padding: 0.3rem 1.2rem;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-edit:hover { background: #d97706; }
+        .btn-delete {
+            background: #ef4444;
+            border: none;
+            border-radius: 30px;
+            padding: 0.3rem 1.2rem;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-delete:hover { background: #dc2626; }
+
+        /* ========== TOAST ========== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary-dark);
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.2);
+            z-index: 9999;
+            transition: opacity 0.3s ease, visibility 0.3s;
+            opacity: 0;
+            visibility: hidden;
+        }
+        .toast.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .toast.success { background: #10b981; }
+        .toast.error { background: #ef4444; }
+
+        /* ========== MODAL ========== */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(10,37,64,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.2s;
+        }
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-box {
+            background: white;
+            border-radius: 28px;
+            width: 90%;
+            max-width: 400px;
+            padding: 2rem 2rem;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(10,37,64,0.2);
+        }
+        .modal-box h3 {
+            margin-top: 0.5rem;
+            border-left: none;
+            padding-left: 0;
+            text-transform: none;
+            font-size: 1.4rem;
+            color: var(--primary-dark);
+            justify-content: center;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+        .modal-btn {
+            padding: 0.6rem 1.8rem;
+            border-radius: 30px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+        .modal-btn.confirm {
+            background: #dc2626;
+            color: white;
+        }
+        .modal-btn.cancel {
+            background: var(--border-light);
+            color: var(--text-body);
+        }
+
+        /* ========== PRÉ‑VISUALIZAÇÃO ========== */
+        #pdfPreviewFrame {
+            width: 100%;
+            height: 70vh;
+            border: 1px solid var(--border-light);
+            border-radius: 24px;
+            background: white;
+            margin-top: 1.5rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .hidden { display: none !important; }
+
+        /* ========== RESPONSIVO ========== */
+        @media (max-width: 992px) {
+            body { padding: 1.5rem 1rem; }
+            .grid-form { grid-template-columns: 1fr 1fr; }
+            .total-area { flex-direction: column; align-items: stretch; }
+            .total-area .field { width: 100%; }
+        }
+        @media (max-width: 768px) {
+            .grid-form { grid-template-columns: 1fr; }
+            .brand-header { flex-direction: column; align-items: flex-start; }
+            .orcamento-header { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+            .table-items td { white-space: normal; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== TOAST ========== -->
+    <div id="toast" class="toast success">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Orçamento salvo!</span>
+    </div>
+
+    <!-- ========== MODAL DE CONFIRMAÇÃO ========== -->
+    <div id="confirmModal" class="modal-overlay">
+        <div class="modal-box">
+            <i class="fas fa-exclamation-triangle" style="font-size: 2.5rem; color: #dc2626;"></i>
+            <h3>Excluir Orçamento</h3>
+            <p style="color: #4b5563; font-size: 0.9rem;">Tem certeza? Esta ação não poderá ser desfeita.</p>
+            <div class="modal-actions">
+                <button id="modalConfirmBtn" class="modal-btn confirm">Sim, excluir</button>
+                <button id="modalCancelBtn" class="modal-btn cancel">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TELA DE CRIAÇÃO / EDIÇÃO ==================== -->
+    <div id="telaCriar" class="container-custom">
+        <input type="hidden" id="currentBudgetId" value="">
+
+        <!-- HEADER COM LOGO -->
+        <div class="brand-header">
+            <div class="logo-wrapper" onclick="document.getElementById('inputLogo').click()">
+                <div id="logoSpinner" class="logo-spinner"></div>
+                <img src="" id="imgLogo" class="logo-img" alt="Logo Speed Signs">
+                <span id="logoPlaceholder" style="font-size: 0.7rem; color: var(--text-muted);">+ Adicionar logo</span>
+                <input type="file" id="inputLogo" class="hidden" accept="image/*" onchange="uploadLogo(this)">
+            </div>
+            <div class="company-info">
+                <h1>SPEED SIGNS</h1>
+                <p><strong>Comunicação Visual</strong></p>
+                <p>Av. General Osório de Paiva, 1657 - Parangaba<br>Fortaleza - CE, 60720-015</p>
+                <p><strong><i class="fas fa-phone-alt" style="color: var(--accent-gold);"></i> (85) 98796-3340</strong></p>
+            </div>
+        </div>
+
+        <!-- CABEÇALHO DO ORÇAMENTO -->
+        <div class="orcamento-header">
+            <div class="orcamento-title">
+                <h2><i class="fas fa-file-invoice" style="color: var(--accent-gold);"></i> NOVO ORÇAMENTO</h2>
+            </div>
+            <div class="orcamento-meta">
+                <span><i class="fas fa-hashtag"></i> Nº <span id="numOrcamentoDisplay">---</span></span>
+                <span><i class="fas fa-calendar-alt"></i> <span id="dataHoje"></span></span>
+            </div>
+        </div>
+
+        <!-- 1. CLIENTE -->
+        <h3><i class="fas fa-user"></i> 1. Dados do Cliente</h3>
+        <div class="grid-form">
+            <div class="field">
+                <label>Pessoa / Empresa</label>
+                <select id="tipoCliente" onchange="trocarTipo()">
+                    <option value="pj">Pessoa Jurídica (CNPJ)</option>
+                    <option value="pf">Pessoa Física (CPF)</option>
+                </select>
+            </div>
+            <div class="field" style="grid-column: span 2;">
+                <label>Nome / Razão Social <span style="color: #dc2626;">*</span></label>
+                <input id="cliente" placeholder="Nome do cliente">
+            </div>
+            <div class="field">
+                <label id="labelDoc">CNPJ</label>
+                <input id="docCliente" oninput="mascaraDocumento(this)" maxlength="18">
+            </div>
+            <div class="field">
+                <label>Telefone / WhatsApp</label>
+                <input id="telCliente" onkeyup="handlePhone(event)" maxlength="15" placeholder="(00) 00000-0000">
+            </div>
+            <div class="field" style="grid-column: span 2;">
+                <label>E-mail</label>
+                <input id="emailCliente" placeholder="email@cliente.com">
+            </div>
+        </div>
+
+        <!-- 2. ENDEREÇO -->
+        <h3><i class="fas fa-map-marker-alt"></i> 2. Endereço do Cliente</h3>
+        <div class="grid-form">
+            <div class="field">
+                <label>CEP</label>
+                <input id="cep" onkeyup="handleCEP(event)" onblur="buscarCEP()" maxlength="9" placeholder="00000-000">
+            </div>
+            <div class="field" style="grid-column: span 2;">
+                <label>Logradouro</label>
+                <input id="rua">
+            </div>
+            <div class="field">
+                <label>Número</label>
+                <input id="numero">
+            </div>
+            <div class="field">
+                <label>Bairro</label>
+                <input id="bairro">
+            </div>
+            <div class="field">
+                <label>Cidade</label>
+                <input id="cidade">
+            </div>
+            <div class="field">
+                <label>UF</label>
+                <input id="uf">
+            </div>
+        </div>
+
+        <!-- 3. ITENS -->
+        <h3><i class="fas fa-cubes"></i> 3. Itens do Serviço <span style="color:#dc2626;">*</span></h3>
+        <table class="table-items">
+            <thead>
+                <tr>
+                    <th width="35%">Descrição / Imagem</th>
+                    <th width="28%">Medidas (L x A)</th>
+                    <th width="8%">Qtd</th>
+                    <th width="12%">Unit. (R$)</th>
+                    <th width="12%">Total</th>
+                    <th width="5%"></th>
+                </tr>
+            </thead>
+            <tbody id="itens"></tbody>
+        </table>
+        <div style="margin-top: 1rem;">
+            <button class="btn-outline" onclick="addItem()">
+                <i class="fas fa-plus-circle"></i> Adicionar Item
+            </button>
+        </div>
+
+        <!-- 4. OBSERVAÇÕES -->
+        <h3><i class="fas fa-edit"></i> 4. Detalhes Finais</h3>
+        <div class="field">
+            <label>Observações / Condições de Pagamento</label>
+            <textarea id="observacoes" rows="3" placeholder="Ex: Entrada de 50%. Prazo de entrega 7 dias úteis."></textarea>
+        </div>
+
+        <!-- ========== ÁREA TOTAL – DESIGN REFINADO ========== -->
+        <div class="total-area">
+            <div class="field">
+                <label>Desconto (%)</label>
+                <input type="number" id="desconto" placeholder="0" oninput="calc()" class="text-right">
+            </div>
+            <div class="total-final">
+                <small>Total a Pagar</small>
+                <span id="totalDisplay">R$ 0,00</span>
+            </div>
+            <button class="btn-preview" onclick="validarEvisualizar()">
+                <i class="fas fa-file-pdf"></i> GERAR PDF
+            </button>
+        </div>
+
+        <!-- ========== HISTÓRICO DE ORÇAMENTOS ========== -->
+        <div class="history-section">
+            <div class="history-header">
+                <h3 style="margin:0;"><i class="fas fa-history"></i> 5. Histórico de Orçamentos</h3>
+                <div class="search-field">
+                    <i class="fas fa-search" style="color: var(--text-muted);"></i>
+                    <input type="text" id="historySearch" placeholder="Pesquisar por Nº ou Cliente..." oninput="renderizarHistorico()">
+                    <button onclick="document.getElementById('historySearch').value=''; renderizarHistorico();">✕</button>
+                </div>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Nº</th>
+                            <th>Cliente</th>
+                            <th>Valor Total</th>
+                            <th>Data</th>
+                            <th style="text-align: center;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyList"></tbody>
+                </table>
+            </div>
+            <div style="display: flex; justify-content: flex-start; margin-top: 1.5rem;">
+                <button class="btn-outline" onclick="novoOrcamento()">
+                    <i class="fas fa-plus"></i> NOVO ORÇAMENTO
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TELA DE PRÉ-VISUALIZAÇÃO ==================== -->
+    <div id="telaPreview" class="container-custom hidden">
+        <div class="brand-header" style="border:none; margin:0; padding:0; justify-content: space-between;">
+            <div>
+                <h1 style="color: var(--primary-dark); font-size: 1.8rem;">PRÉ‑VISUALIZAÇÃO</h1>
+                <p style="color: var(--text-muted); margin-top: 0.2rem;">Arquivo PDF pronto para download.</p>
+            </div>
+            <div style="display:flex; gap:12px;">
+                <button class="btn-outline" onclick="voltarEditar()">
+                    <i class="fas fa-edit"></i> Editar
+                </button>
+                <button class="btn-success" onclick="baixarPDF()">
+                    <i class="fas fa-download"></i> BAIXAR PDF
+                </button>
+            </div>
+        </div>
+        <iframe id="pdfPreviewFrame" title="Pré-visualização do PDF"></iframe>
+    </div>
+
+    <script>
+        // ========== CONFIGURAÇÃO jsPDF ==========
+        const { jsPDF } = window.jspdf;
+        let pdfDoc = null;
+
+        // ========== VARIÁVEIS GLOBAIS ==========
+        let logoBase64 = localStorage.getItem('speedSigns_logo') || null;
+        let currentBudgetNumber = null;
+        let budgets = [];
+        let budgetToDeleteId = null;
+
+        // ========== TOAST ==========
+        function showToast(message, type = 'success', duration = 3000) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toastMessage');
+            msgEl.innerText = message;
+            toast.className = 'toast show ' + type;
+            setTimeout(() => toast.classList.remove('show'), duration);
+        }
+
+        // ========== MODAL ==========
+        function openConfirmModal(budgetId) {
+            budgetToDeleteId = budgetId;
+            document.getElementById('confirmModal').classList.add('show');
+        }
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.remove('show');
+            budgetToDeleteId = null;
+        }
+        document.getElementById('modalConfirmBtn').addEventListener('click', function() {
+            if (budgetToDeleteId) excluirOrcamentoConfirmado(budgetToDeleteId);
+            closeConfirmModal();
+        });
+        document.getElementById('modalCancelBtn').addEventListener('click', closeConfirmModal);
+        document.getElementById('confirmModal').addEventListener('click', function(e) {
+            if (e.target === this) closeConfirmModal();
+        });
+
+        // ========== INICIALIZAÇÃO ==========
+        window.onload = function() {
+            const agora = new Date();
+            const dataHora = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+            document.getElementById('dataHoje').innerText = dataHora;
+
+            if (logoBase64) {
+                document.getElementById('imgLogo').src = logoBase64;
+                document.getElementById('logoPlaceholder').classList.add('hidden');
+            }
+            carregarOrcamentosDoStorage();
+            gerarNumeroAleatorioUnico();
+            addItem();
+            renderizarHistorico();
+        };
+
+        // ========== PERSISTÊNCIA ==========
+        function carregarOrcamentosDoStorage() {
+            const stored = localStorage.getItem('speedSigns_budgets');
+            budgets = stored ? JSON.parse(stored) : [];
+        }
+        function salvarOrcamentosNoStorage() {
+            localStorage.setItem('speedSigns_budgets', JSON.stringify(budgets));
+        }
+
+        // ========== NÚMERO ALEATÓRIO ==========
+        function gerarNumeroAleatorioUnico() {
+            let existentes = new Set(budgets.map(b => b.numero));
+            let numero;
+            do {
+                const rand = Math.floor(100000 + Math.random() * 900000);
+                numero = 'N°' + rand;
+            } while (existentes.has(numero));
+            setCurrentBudgetNumber(numero);
+            return numero;
+        }
+        function setCurrentBudgetNumber(num) {
+            currentBudgetNumber = num;
+            document.getElementById('numOrcamentoDisplay').innerText = num;
+        }
+
+        // ========== LOGO ==========
+        function uploadLogo(input) {
+            if (input.files && input.files[0]) {
+                const spinner = document.getElementById('logoSpinner');
+                spinner.style.display = 'inline-block';
+                document.getElementById('logoPlaceholder').classList.add('hidden');
+                const reader = new FileReader();
+                reader.onload = e => {
+                    logoBase64 = e.target.result;
+                    localStorage.setItem('speedSigns_logo', logoBase64);
+                    document.getElementById('imgLogo').src = logoBase64;
+                    spinner.style.display = 'none';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // ========== FUNÇÕES AUXILIARES ==========
+        const handlePhone = (e) => e.target.value = e.target.value.replace(/\D/g,'').replace(/(\d{2})(\d)/,"($1) $2").replace(/(\d)(\d{4})$/,"$1-$2");
+        const handleCEP = (e) => e.target.value = e.target.value.replace(/\D/g,'').replace(/(\d{5})(\d)/,"$1-$2");
+        function buscarCEP(){
+            let c = document.getElementById("cep").value.replace(/\D/g,"");
+            if(c.length===8) fetch(`https://viacep.com.br/ws/${c}/json/`).then(r=>r.json()).then(d=>{
+                if(!d.erro){
+                    document.getElementById("rua").value = d.logradouro;
+                    document.getElementById("bairro").value = d.bairro;
+                    document.getElementById("cidade").value = d.localidade;
+                    document.getElementById("uf").value = d.uf;
+                }
+            });
+        }
+        function trocarTipo(){
+            const t = document.getElementById("tipoCliente").value;
+            const i = document.getElementById("docCliente");
+            document.getElementById("labelDoc").innerText = t === "pj" ? "CNPJ" : "CPF";
+            i.value = ""; i.maxLength = t === "pj" ? 18 : 14;
+        }
+        function mascaraDocumento(i){
+            let v = i.value.replace(/\D/g,"");
+            const t = document.getElementById("tipoCliente").value;
+            if(t === "pf"){
+                v=v.substring(0,11).replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2");
+            } else {
+                v=v.substring(0,14).replace(/^(\d{2})(\d)/,"$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/,"$1.$2.$3").replace(/\.(\d{3})(\d)/,".$1/$2").replace(/(\d{4})(\d)/,"$1-$2");
+            }
+            i.value = v;
+        }
+
+        // ========== ITENS ==========
+        function updateUnit(input) {
+            let val = parseFloat(input.value.replace(',','.'));
+            let span = input.nextElementSibling;
+            if(val > 0 && val < 1) { span.innerText = "cm"; span.style.color="#f59e0b"; }
+            else { span.innerText = "m"; span.style.color="#64748b"; }
+        }
+        function anexeImagem(btn) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = e => {
+                const file = e.target.files[0];
+                if(file) {
+                    const reader = new FileReader();
+                    reader.onload = ev => {
+                        const row = btn.closest('.desc-cell');
+                        const imgTag = row.querySelector('.img-preview-item');
+                        imgTag.src = ev.target.result;
+                        imgTag.classList.remove('hidden');
+                        btn.innerHTML = '<i class="fas fa-camera"></i> Trocar Foto';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+        function addItem(){
+            const tbody = document.getElementById("itens");
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+            <td>
+                <div class="desc-cell">
+                    <img src="" class="img-preview-item hidden">
+                    <div style="flex:1">
+                        <input type="text" class="input-desc" placeholder="Serviço/Produto" style="margin-bottom:6px;">
+                        <button class="btn-attach" onclick="anexeImagem(this)"><i class="fas fa-paperclip"></i> Anexar Foto</button>
+                    </div>
+                </div>
+            </td>
+            <td>
+                <div class="dimensoes-wrapper">
+                    <input class="dim-input" type="number" placeholder="L" oninput="updateUnit(this)"><span class="unit">m</span>
+                    <span style="color: var(--text-muted); font-weight:600;">x</span>
+                    <input class="dim-input" type="number" placeholder="A" oninput="updateUnit(this)"><span class="unit">m</span>
+                </div>
+            </td>
+            <td class="text-center"><input type="number" value="1" min="1" oninput="calc()" style="text-align:center; padding:0 5px;"></td>
+            <td class="text-right"><input type="number" step="0.01" placeholder="0,00" oninput="calc()" style="text-align:right;"></td>
+            <td class="text-right subtotal" style="font-weight:700; font-size:0.85rem; color: var(--primary-dark);">0,00</td>
+            <td class="text-center"><button class="btn-danger" onclick="removerItem(this)"><i class="fas fa-trash-alt"></i></button></td>`;
+            tbody.appendChild(tr);
+        }
+        function removerItem(btn){ btn.closest('tr').remove(); calc(); }
+
+        // ========== CÁLCULO ==========
+        function calc(){
+            let total = 0;
+            document.querySelectorAll("#itens tr").forEach(tr => {
+                const qtd = parseFloat(tr.children[2].children[0].value) || 0;
+                const valor = parseFloat(tr.children[3].children[0].value) || 0;
+                const sub = qtd * valor;
+                tr.querySelector(".subtotal").innerText = sub.toLocaleString('pt-BR',{minimumFractionDigits:2});
+                total += sub;
+            });
+            const descPerc = parseFloat(document.getElementById("desconto").value) || 0;
+            const descVal = total * (descPerc/100);
+            const final = total - descVal;
+            document.getElementById("totalDisplay").innerText = "R$ " + final.toLocaleString('pt-BR',{minimumFractionDigits:2});
+            return { total, final, descVal, descPerc };
+        }
+
+        // ========== CAPTURA DOS DADOS ==========
+        function getCurrentBudgetData() {
+            const items = [];
+            document.querySelectorAll("#itens tr").forEach(tr => {
+                const imgPreview = tr.querySelector('.img-preview-item');
+                const hasImg = imgPreview && !imgPreview.classList.contains('hidden');
+                items.push({
+                    desc: tr.querySelector('.input-desc')?.value || '',
+                    imgBase64: hasImg ? imgPreview.src : null,
+                    dimL: tr.querySelectorAll('.dim-input')[0]?.value || '',
+                    dimA: tr.querySelectorAll('.dim-input')[1]?.value || '',
+                    unitL: tr.querySelectorAll('.unit')[0]?.innerText || 'm',
+                    unitA: tr.querySelectorAll('.unit')[1]?.innerText || 'm',
+                    qtd: tr.children[2]?.children[0]?.value || '1',
+                    price: tr.children[3]?.children[0]?.value || '',
+                    subtotal: tr.querySelector('.subtotal')?.innerText || '0,00'
+                });
+            });
+            const totalObj = calc();
+            return {
+                id: document.getElementById('currentBudgetId').value || null,
+                numero: currentBudgetNumber,
+                data: new Date().toLocaleString('pt-BR'),
+                tipoCliente: document.getElementById('tipoCliente').value,
+                cliente: document.getElementById('cliente').value,
+                docCliente: document.getElementById('docCliente').value,
+                telCliente: document.getElementById('telCliente').value,
+                emailCliente: document.getElementById('emailCliente').value,
+                cep: document.getElementById('cep').value,
+                rua: document.getElementById('rua').value,
+                numeroEnd: document.getElementById('numero').value,
+                bairro: document.getElementById('bairro').value,
+                cidade: document.getElementById('cidade').value,
+                uf: document.getElementById('uf').value,
+                itens: items,
+                desconto: document.getElementById('desconto').value,
+                observacoes: document.getElementById('observacoes').value,
+                totalFinal: totalObj.final,
+                totalExibido: document.getElementById('totalDisplay').innerText
+            };
+        }
+
+        // ========== VALIDAÇÃO ==========
+        function validarCamposObrigatorios() {
+            let isValid = true;
+            document.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
+            const cliente = document.getElementById('cliente');
+            if (!cliente.value.trim()) { cliente.classList.add('input-error'); isValid = false; }
+            const itens = document.querySelectorAll("#itens tr");
+            if (itens.length === 0) { showToast('Adicione pelo menos um item.', 'error'); return false; }
+            let hasValidItem = false;
+            itens.forEach(tr => {
+                const desc = tr.querySelector('.input-desc');
+                const price = tr.children[3]?.children[0];
+                if (desc && price) {
+                    if (!desc.value.trim()) desc.classList.add('input-error');
+                    if (!price.value || parseFloat(price.value) <= 0) price.classList.add('input-error');
+                    if (desc.value.trim() && price.value && parseFloat(price.value) > 0) hasValidItem = true;
+                }
+            });
+            if (!hasValidItem) { showToast('Preencha descrição e valor unitário válidos.', 'error'); isValid = false; }
+            return isValid;
+        }
+
+        // ========== SALVAR ==========
+        function salvarOrcamentoNoHistorico() {
+            const budgetData = getCurrentBudgetData();
+            const isEditing = budgetData.id && budgetData.id.trim() !== '';
+            if (isEditing) {
+                const index = budgets.findIndex(b => b.id === budgetData.id);
+                if (index !== -1) { budgets[index] = { ...budgets[index], ...budgetData }; showToast('Orçamento atualizado!','success'); }
+                else { budgetData.id = Date.now().toString(); budgets.push(budgetData); showToast('Orçamento salvo!','success'); }
+            } else {
+                budgetData.id = Date.now().toString(); budgets.push(budgetData); showToast('Orçamento salvo!','success');
+            }
+            salvarOrcamentosNoStorage();
+            renderizarHistorico();
+        }
+
+        // ========== EXCLUIR ==========
+        function excluirOrcamentoConfirmado(id) {
+            budgets = budgets.filter(b => b.id !== id);
+            salvarOrcamentosNoStorage();
+            renderizarHistorico();
+            if (document.getElementById('currentBudgetId').value === id) novoOrcamento();
+            showToast('Orçamento excluído.', 'success');
+        }
+        function excluirOrcamento(id) { openConfirmModal(id); }
+
+        // ========== EDIÇÃO ==========
+        function editarOrcamento(id) {
+            const budget = budgets.find(b => b.id === id);
+            if (budget) {
+                preencherFormulario(budget);
+                document.getElementById('telaPreview').classList.add('hidden');
+                document.getElementById('telaCriar').classList.remove('hidden');
+            }
+        }
+        function preencherFormulario(budget) {
+            document.getElementById('currentBudgetId').value = budget.id || '';
+            setCurrentBudgetNumber(budget.numero);
+            document.getElementById('tipoCliente').value = budget.tipoCliente || 'pj'; trocarTipo();
+            document.getElementById('cliente').value = budget.cliente || '';
+            document.getElementById('docCliente').value = budget.docCliente || '';
+            document.getElementById('telCliente').value = budget.telCliente || '';
+            document.getElementById('emailCliente').value = budget.emailCliente || '';
+            document.getElementById('cep').value = budget.cep || '';
+            document.getElementById('rua').value = budget.rua || '';
+            document.getElementById('numero').value = budget.numeroEnd || '';
+            document.getElementById('bairro').value = budget.bairro || '';
+            document.getElementById('cidade').value = budget.cidade || '';
+            document.getElementById('uf').value = budget.uf || '';
+
+            document.getElementById("itens").innerHTML = '';
+            if (budget.itens && budget.itens.length > 0) {
+                budget.itens.forEach(item => {
+                    addItem();
+                    const tr = document.querySelector("#itens tr:last-child");
+                    tr.querySelector('.input-desc').value = item.desc || '';
+                    const img = tr.querySelector('.img-preview-item');
+                    if (item.imgBase64) { 
+                        img.src = item.imgBase64; 
+                        img.classList.remove('hidden'); 
+                        tr.querySelector('.btn-attach').innerHTML = '<i class="fas fa-camera"></i> Trocar Foto'; 
+                    }
+                    const dims = tr.querySelectorAll('.dim-input');
+                    if (dims.length>=2) {
+                        dims[0].value = item.dimL || ''; if(dims[0].value) updateUnit(dims[0]);
+                        dims[1].value = item.dimA || ''; if(dims[1].value) updateUnit(dims[1]);
+                    }
+                    tr.children[2].children[0].value = item.qtd || '1';
+                    tr.children[3].children[0].value = item.price || '';
+                });
+            } else addItem();
+            document.getElementById('desconto').value = budget.desconto || '';
+            document.getElementById('observacoes').value = budget.observacoes || '';
+            calc();
+        }
+
+        function novoOrcamento() {
+            document.getElementById('currentBudgetId').value = '';
+            document.querySelectorAll('input:not([type="file"]), select, textarea').forEach(el => el.value = '');
+            document.getElementById('itens').innerHTML = '';
+            addItem();
+            gerarNumeroAleatorioUnico();
+            calc();
+            document.querySelectorAll('.input-error').forEach(el => el.classList.remove('input-error'));
+        }
+
+        // ========== HISTÓRICO ==========
+        function renderizarHistorico() {
+            const tbody = document.getElementById('historyList');
+            if (!tbody) return;
+            const filtro = document.getElementById('historySearch')?.value.toLowerCase() || '';
+            tbody.innerHTML = '';
+            let filtrados = budgets;
+            if (filtro.trim()) filtrados = budgets.filter(b => (b.numero?.toLowerCase().includes(filtro) || b.cliente?.toLowerCase().includes(filtro)));
+            if (filtrados.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:var(--text-muted);">Nenhum orçamento encontrado.</td></tr>';
+                return;
+            }
+            const sorted = [...filtrados].sort((a,b) => (b.id||0) - (a.id||0));
+            sorted.forEach(b => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong style="color: var(--primary-dark);">${b.numero || '---'}</strong></td>
+                    <td>${b.cliente || 'Cliente não informado'}</td>
+                    <td style="font-weight:700; color: var(--primary-dark);">${b.totalExibido || 'R$ 0,00'}</td>
+                    <td style="font-size:0.75rem; color: var(--text-muted);">${b.data || ''}</td>
+                    <td class="history-actions">
+                        <button class="btn-edit" onclick="editarOrcamento('${b.id}')"><i class="fas fa-pen"></i> Editar</button>
+                        <button class="btn-delete" onclick="excluirOrcamento('${b.id}')"><i class="fas fa-trash"></i> Excluir</button>
+                    </td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ========== PDF ==========
+        async function gerarPDFCore() {
+            const doc = new jsPDF();
+            const c_primary = [10,37,64];
+            const c_gold = [212,175,55];
+            const c_gray_bg = [241,245,249];
+
+            doc.setFillColor(248,250,252); doc.rect(0,0,210,45,'F');
+
+            if(logoBase64) {
+                try {
+                    const imgProps = doc.getImageProperties(logoBase64);
+                    const larguraDesejada = 45;
+                    const altura = (imgProps.height * larguraDesejada) / imgProps.width;
+                    doc.addImage(logoBase64, 'PNG', 15, 10, larguraDesejada, altura);
+                } catch(e) {}
+            }
+
+            doc.setFont("helvetica","bold"); doc.setFontSize(18); doc.setTextColor(c_primary[0],c_primary[1],c_primary[2]);
+            doc.text("SPEED SIGNS", 200, 15, {align:'right'});
+            doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(75,85,99);
+            doc.text("COMUNICAÇÃO VISUAL", 200, 20, {align:'right'});
+            doc.text("Av. General Osório de Paiva, 1657 - Parangaba", 200, 26, {align:'right'});
+            doc.text("Fortaleza - CE | CEP: 60720-015", 200, 31, {align:'right'});
+            doc.setFont("helvetica","bold"); doc.text("Telefone/WhatsApp: (85) 98796-3340", 200, 36, {align:'right'});
+
+            doc.setDrawColor(c_gold[0],c_gold[1],c_gold[2]); doc.setLineWidth(1.5);
+            doc.line(15,45,195,45);
+
+            let y = 60;
+            doc.setFontSize(22); doc.setTextColor(c_primary[0],c_primary[1],c_primary[2]);
+            doc.text("ORÇAMENTO", 15, y);
+            doc.setFontSize(10); doc.setTextColor(100);
+            doc.text(`Nº: ${currentBudgetNumber}`, 15, y+6);
+            doc.text(`Data: ${new Date().toLocaleDateString('pt-BR')}`, 195, y, {align:'right'});
+
+            y += 20;
+            doc.setFillColor(c_gray_bg[0],c_gray_bg[1],c_gray_bg[2]); doc.rect(15, y-5, 180, 35, 'F');
+            doc.setFont("helvetica","bold"); doc.setTextColor(c_primary[0],c_primary[1],c_primary[2]);
+            doc.text("DADOS DO CLIENTE", 20, y+2);
+            doc.setFont("helvetica","normal"); doc.setTextColor(0);
+            const nome = document.getElementById("cliente").value || "---";
+            doc.text(`Nome/Razão: ${nome.toUpperCase()}`, 20, y+9);
+            doc.text(`CPF/CNPJ: ${document.getElementById("docCliente").value || "---"}`, 20, y+15);
+            doc.text(`Telefone: ${document.getElementById("telCliente").value || "---"}`, 100, y+15);
+            const endereco = `${document.getElementById("rua").value}, ${document.getElementById("numero").value} - ${document.getElementById("bairro").value}`;
+            doc.text(`Endereço: ${endereco.substring(0,90)}`, 20, y+21);
+            doc.text(`Cidade/UF: ${document.getElementById("cidade").value} / ${document.getElementById("uf").value}`, 20, y+27);
+
+            y += 45;
+            doc.setFillColor(c_gold[0],c_gold[1],c_gold[2]); doc.rect(15, y, 180, 10, 'F');
+            doc.setTextColor(255); doc.setFont("helvetica","bold"); doc.setFontSize(9);
+            doc.text("DESCRIÇÃO", 20, y+6.5);
+            doc.text("MEDIDAS", 100, y+6.5, {align:'center'});
+            doc.text("QTD", 130, y+6.5, {align:'center'});
+            doc.text("UNIT", 160, y+6.5, {align:'right'});
+            doc.text("TOTAL", 190, y+6.5, {align:'right'});
+
+            y += 10;
+            document.querySelectorAll("#itens tr").forEach((tr, i) => {
+                const itemImg = tr.querySelector('.img-preview-item');
+                const hasImg = !itemImg.classList.contains('hidden');
+                const desc = tr.querySelector('.input-desc').value || "Não informado";
+                const larguraMax = hasImg ? 41 : 65;
+                const splitDesc = doc.splitTextToSize(desc, larguraMax);
+                const rowHeight = Math.max(hasImg ? 25 : 12, (splitDesc.length * 5) + 7);
+                if(y + rowHeight > 250) { doc.addPage(); y = 20; }
+                doc.setFillColor(i % 2 === 0 ? 255 : 250);
+                doc.rect(15, y, 180, rowHeight, 'F');
+                doc.setDrawColor(200); doc.setLineWidth(0.2);
+                doc.rect(15, y, 180, rowHeight); 
+                doc.line(85, y, 85, y+rowHeight); doc.line(115, y, 115, y+rowHeight);
+                doc.line(145, y, 145, y+rowHeight); doc.line(172, y, 172, y+rowHeight);
+                doc.setTextColor(0); doc.setFont("helvetica","bold");
+                if(hasImg) { try { doc.addImage(itemImg.src, 'JPEG', 17, y+2, 20, 20); } catch(e) {} doc.text(splitDesc, 42, y+7); }
+                else { doc.text(splitDesc, 18, y+7); }
+                const m1 = tr.querySelectorAll(".dim-input")[0]?.value || "0";
+                const u1 = tr.querySelectorAll(".unit")[0]?.innerText || "m";
+                const m2 = tr.querySelectorAll(".dim-input")[1]?.value || "0";
+                const u2 = tr.querySelectorAll(".unit")[1]?.innerText || "m";
+                const qtd = tr.children[2]?.children[0]?.value || "0";
+                const unit = parseFloat(tr.children[3]?.children[0]?.value || 0).toLocaleString('pt-BR',{minimumFractionDigits:2});
+                const tot = tr.querySelector(".subtotal")?.innerText || "0,00";
+                doc.setFont("helvetica","normal");
+                doc.text(`${m1}${u1} x ${m2}${u2}`, 100, y+(rowHeight/2+2), {align:'center'});
+                doc.text(qtd, 130, y+(rowHeight/2+2), {align:'center'});
+                doc.text(unit, 168, y+(rowHeight/2+2), {align:'right'});
+                doc.setFont("helvetica","bold");
+                doc.text(tot, 190, y+(rowHeight/2+2), {align:'right'});
+                y += rowHeight;
+            });
+
+            const obs = document.getElementById("observacoes").value;
+            if(obs) {
+                y += 10; if(y > 240) { doc.addPage(); y = 20; }
+                doc.setFont("helvetica","bold"); doc.setTextColor(c_primary[0],c_primary[1],c_primary[2]); doc.text("NOTAS E CONDIÇÕES:", 15, y);
+                doc.setFont("helvetica","normal"); doc.setFontSize(9);
+                doc.text(doc.splitTextToSize(obs, 180), 15, y+5);
+                y += (obs.split('\n').length * 5) + 10;
+            }
+
+            const calcs = calc();
+            y += 5; if(y > 250) { doc.addPage(); y = 20; }
+            const boxW = 80, boxH = 22, boxX = 195 - boxW;
+            doc.setFillColor(c_primary[0],c_primary[1],c_primary[2]); 
+            doc.roundedRect(boxX, y, boxW, boxH, 4, 4, 'F');
+            doc.setTextColor(255); doc.setFontSize(10);
+            doc.setFont("helvetica","bold");
+            doc.text("TOTAL A PAGAR", boxX+6, y+8);
+            doc.setFontSize(22);
+            doc.text(calcs.final.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}), boxX+boxW-6, y+17, {align:'right'});
+            doc.setDrawColor(c_gold[0],c_gold[1],c_gold[2]); doc.line(60, 275, 150, 275);
+            doc.setFontSize(10); doc.setTextColor(0); doc.text("Assinatura Responsável", 105, 280, {align:'center'});
+            return doc;
+        }
+
+        // ========== AÇÕES PDF ==========
+        async function validarEvisualizar() {
+            if (!validarCamposObrigatorios()) return;
+            salvarOrcamentoNoHistorico();
+            pdfDoc = await gerarPDFCore();
+            const blob = pdfDoc.output('blob');
+            document.getElementById('pdfPreviewFrame').src = URL.createObjectURL(blob);
+            document.getElementById('telaCriar').classList.add('hidden');
+            document.getElementById('telaPreview').classList.remove('hidden');
+        }
+        function voltarEditar() {
+            document.getElementById('telaPreview').classList.add('hidden');
+            document.getElementById('telaCriar').classList.remove('hidden');
+        }
+        function baixarPDF() {
+            if(pdfDoc) {
+                const nome = `Orcamento_${currentBudgetNumber}_${document.getElementById("cliente").value.replace(/\s+/g,'_')}.pdf`;
+                pdfDoc.save(nome);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova O.S. – Comunicação Visual</title>
+    <!-- Bootstrap 5 + Font Awesome 6 (Free) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-dark: #0a2540;
+            --primary-soft: #1e3a5f;
+            --accent-gold: #d4af37;
+            --accent-soft: #f8f3e0;
+            --gray-light: #f9fcff;
+            --border-light: #e2eaf2;
+            --text-body: #2d3e50;
+            --text-muted: #5f7a99;
+            --radius-card: 32px;
+            --radius-field: 16px;
+            --shadow-sm: 0 10px 30px -10px rgba(10,37,64,0.06);
+            --shadow-hover: 0 20px 35px -12px rgba(10,37,64,0.12);
+        }
+
+        * {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f3f7fc 0%, #f0f5fa 100%);
+            padding: 2rem 1.2rem;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-os {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(2px);
+            border-radius: var(--radius-card);
+            padding: 2.4rem 2.2rem;
+            max-width: 1240px;
+            width: 100%;
+            margin: 0 auto;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: box-shadow 0.2s ease;
+        }
+
+        .card-os:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Cabeçalho com estilo "dashboard" */
+        .os-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2.2rem;
+        }
+
+        .os-badge {
+            background: linear-gradient(135deg, #0a2540 0%, #1a3a5c 100%);
+            color: white;
+            padding: 0.5rem 1.6rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 0.03em;
+            box-shadow: 0 6px 14px rgba(10,37,64,0.16);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(255,215,0,0.2);
+        }
+
+        .os-badge i {
+            color: var(--accent-gold);
+        }
+
+        .protocolo-chip {
+            background: white;
+            border-radius: 40px;
+            padding: 0.4rem 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+            border: 1px solid var(--border-light);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--primary-dark);
+            margin-bottom: 1.4rem;
+            border-bottom: 1.5px solid rgba(212, 175, 55, 0.3);
+            padding-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            font-size: 1rem;
+            color: var(--accent-gold);
+            background: rgba(212,175,55,0.08);
+            padding: 6px;
+            border-radius: 10px;
+        }
+
+        .form-label-sm {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+            letter-spacing: 0.02em;
+        }
+
+        .form-control, .form-select {
+            border: 1.5px solid #e6ecf2;
+            border-radius: var(--radius-field);
+            padding: 0.7rem 1.2rem;
+            font-size: 0.95rem;
+            background-color: white;
+            transition: all 0.15s ease;
+            box-shadow: none;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 4px rgba(212,175,55,0.12);
+            outline: none;
+        }
+
+        .input-group-text {
+            background-color: white;
+            border: 1.5px solid #e6ecf2;
+            border-right: none;
+            border-radius: var(--radius-field) 0 0 var(--radius-field);
+            color: var(--primary-soft);
+            padding: 0.7rem 0.8rem 0.7rem 1.2rem;
+            font-size: 1rem;
+        }
+
+        .input-group .form-control {
+            border-left: none;
+            border-radius: 0 var(--radius-field) var(--radius-field) 0;
+            padding-left: 0.2rem;
+        }
+
+        /* Cards internos de pagamento */
+        .payment-card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.8rem 1.6rem;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 4px 12px rgba(0,20,40,0.02);
+            height: 100%;
+            transition: all 0.2s;
+        }
+
+        .payment-card:hover {
+            border-color: #cbd6e3;
+        }
+
+        .valor-restante-box {
+            background: #ebf7eb;
+            border-radius: 40px;
+            padding: 0.5rem 1.4rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #0f6a4a;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #c3e0c3;
+            margin-top: 0.6rem;
+        }
+
+        .btn-suggest {
+            background: var(--accent-soft);
+            border: 1px solid #dacba4;
+            color: #7a6500;
+            border-radius: 30px;
+            padding: 0.3rem 1.2rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all 0.15s;
+        }
+
+        .btn-suggest:hover {
+            background: #eadbba;
+            border-color: #b89e5c;
+        }
+
+        .btn-submit {
+            background: var(--primary-dark);
+            border: none;
+            border-radius: 18px;
+            padding: 0.75rem 3rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: white;
+            transition: all 0.18s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 18px rgba(10,37,64,0.2);
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-soft);
+            transform: scale(0.98);
+            box-shadow: 0 10px 22px rgba(10,37,64,0.3);
+        }
+
+        .btn-outline-clean {
+            border: 1.5px solid #dbe2ea;
+            border-radius: 40px;
+            color: var(--text-muted);
+            padding: 0.6rem 1.8rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: white;
+        }
+
+        .btn-outline-clean:hover {
+            background: #f5f9ff;
+            border-color: var(--primary-soft);
+            color: var(--primary-dark);
+        }
+
+        .small-hint {
+            font-size: 0.68rem;
+            color: #6e8aa5;
+            margin-top: 0.3rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        hr {
+            margin: 2rem 0 1.8rem;
+            border: 0;
+            border-top: 1px solid rgba(0,0,0,0.06);
+        }
+
+        /* Transição suave para campos parciais */
+        #camposParcial {
+            transition: opacity 0.2s ease, margin-top 0.2s;
+        }
+
+        /* Ajuste para campos readonly */
+        .form-control.bg-light {
+            background-color: #f7fafd !important;
+        }
+
+        /* Responsividade refinada */
+        @media (max-width: 768px) {
+            body { padding: 1.2rem; }
+            .card-os { padding: 1.8rem 1.2rem; }
+            .btn-submit { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card-os">
+        <!-- ========= HEADER COM IDENTIDADE VISUAL ========= -->
+        <div class="os-header">
+            <div class="d-flex align-items-center gap-3">
+                <span class="os-badge">
+                    <i class="fas fa-paint-roller"></i> 
+                    Nova O.S. • Comunicação Visual
+                </span>
+            </div>
+            <span class="protocolo-chip">
+                <i class="fas fa-hashtag" style="color: #d4af37;"></i> 
+                <span id="inputProtocoloDisplay">OS-2402</span>
+            </span>
+        </div>
+
+        <!-- ========= FORMULÁRIO PRINCIPAL ========= -->
+        <form id="formTransaction">
+            <input type="hidden" id="editId">
+            <input type="hidden" id="hiddenProtocolo">
+
+            <!-- SEÇÃO 1: DADOS DO CLIENTE -->
+            <div class="section-title">
+                <i class="fas fa-user-tie"></i> Dados do cliente
+            </div>
+            <div class="row g-4 mb-5">
+                <div class="col-md-5">
+                    <div class="form-label-sm"><span class="text-danger">*</span> Cliente / Razão social</div>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-store"></i></span>
+                        <input type="text" class="form-control" id="inputCliente" placeholder="Nome do cliente" required>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-label-sm">WhatsApp</div>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fab fa-whatsapp"></i></span>
+                        <input type="tel" class="form-control" id="inputTelefone" placeholder="(11) 99999-9999" maxlength="15">
+                    </div>
+                    <div class="small-hint">
+                        <i class="fas fa-circle-info"></i> Apenas números
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="form-label-sm">Data da O.S.</div>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                        <input type="date" class="form-control" id="inputData" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEÇÃO 2: SERVIÇO / DESCRIÇÃO -->
+            <div class="section-title">
+                <i class="fas fa-clipboard-list"></i> Detalhes do serviço
+            </div>
+            <div class="row g-3 mb-5">
+                <div class="col-12">
+                    <div class="form-label-sm">Descrição técnica</div>
+                    <textarea class="form-control" id="inputDescricao" rows="3" placeholder="Equipamento, materiais, prazos, observações..." required></textarea>
+                </div>
+            </div>
+
+            <!-- SEÇÃO 3: PAGAMENTO – ESTILO PROFISSIONAL -->
+            <div class="section-title">
+                <i class="fas fa-coins"></i> Configuração de pagamento
+            </div>
+            <div class="row g-4">
+                <!-- COLUNA 1: VALOR + STATUS -->
+                <div class="col-lg-6">
+                    <div class="payment-card d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="form-label-sm"><span class="text-danger">*</span> Valor total (R$)</div>
+                            <div class="input-group mb-4 w-75">
+                                <span class="input-group-text">R$</span>
+                                <input type="number" step="0.01" class="form-control fw-bold" id="inputValor" placeholder="0,00" required>
+                            </div>
+                            <div class="form-label-sm mt-3">Status da O.S.</div>
+                            <select class="form-select" id="inputStatus">
+                                <option value="Pendente">⏳ Pendente</option>
+                                <option value="Pago">✅ Pago (concluído)</option>
+                                <option value="Cancelado">❌ Cancelado</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLUNA 2: TIPO DE PAGAMENTO E PARCIAL -->
+                <div class="col-lg-6">
+                    <div class="payment-card">
+                        <div class="form-label-sm mb-3">Tipo de pagamento</div>
+                        <div class="d-flex flex-wrap gap-4 mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="tipoPagamento" id="pagamentoIntegral" value="integral" checked>
+                                <label class="form-check-label" for="pagamentoIntegral">
+                                    <i class="fas fa-check-circle text-success me-1"></i> Integral (100%)
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="tipoPagamento" id="pagamentoParcial" value="parcial">
+                                <label class="form-check-label" for="pagamentoParcial">
+                                    <i class="fas fa-flag text-primary me-1"></i> Parcial (entrada)
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- CAMPOS PARCIAIS – agora SEM preenchimento automático -->
+                        <div id="camposParcial" style="display: none; opacity: 0;">
+                            <div class="row g-3 mt-2">
+                                <div class="col-sm-6">
+                                    <div class="form-label-sm">Valor pago (R$)</div>
+                                    <div class="input-group">
+                                        <span class="input-group-text">R$</span>
+                                        <input type="number" step="0.01" class="form-control" id="inputValorPago" placeholder="Digite o valor">
+                                    </div>
+                                    <!-- Botão sugestivo (opcional) -->
+                                    <div class="mt-2">
+                                        <button type="button" class="btn-suggest" id="btnSugerir50">
+                                            <i class="fas fa-lightbulb"></i> 50% entrada
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="form-label-sm">Saldo restante</div>
+                                    <div class="input-group">
+                                        <span class="input-group-text">R$</span>
+                                        <input type="number" step="0.01" class="form-control bg-light" id="inputValorRestante" placeholder="0,00" readonly>
+                                    </div>
+                                    <div class="mt-2 d-flex align-items-center">
+                                        <span class="valor-restante-box">
+                                            <i class="fas fa-hourglass-half"></i> A receber: 
+                                            <span id="restanteFormatado">R$ 0,00</span>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <small class="text-secondary" style="font-size: 0.75rem;">
+                                        <i class="fas fa-info-circle"></i> Status alterado automaticamente para "Pago Parcial".
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTÕES DE AÇÃO -->
+            <hr>
+            <div class="d-flex flex-wrap gap-3 align-items-center justify-content-between">
+                <button type="button" class="btn-outline-clean" onclick="limparFormulario()">
+                    <i class="fas fa-eraser me-1"></i> Limpar tudo
+                </button>
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-check-circle"></i> Confirmar O.S.
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // ========== BANCO LOCAL ==========
+        let transacoes = JSON.parse(localStorage.getItem('sistFinData')) || [];
+
+        // ========== MÁSCARA DE TELEFONE ==========
+        function mascaraTelefone(v) {
+            v = v.replace(/\D/g, '');
+            if (v.length === 0) return '';
+            if (v.length <= 10) {
+                return v.replace(/^(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+            } else {
+                return v.replace(/^(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3');
+            }
+        }
+
+        function aplicarMascaraTelefone() {
+            const inputTel = document.getElementById('inputTelefone');
+            inputTel.addEventListener('input', function(e) {
+                let valor = e.target.value;
+                let apenasNumeros = valor.replace(/\D/g, '');
+                if (apenasNumeros.length > 11) apenasNumeros = apenasNumeros.slice(0, 11);
+                e.target.value = mascaraTelefone(apenasNumeros);
+            });
+            inputTel.addEventListener('keypress', function(e) {
+                const char = String.fromCharCode(e.which);
+                if (!/[0-9]/.test(char) && e.which !== 8 && e.which !== 0) e.preventDefault();
+            });
+        }
+
+        // ========== GERAR PROTOCOLO ==========
+        function gerarNovoProtocolo() {
+            const randomNum = Math.floor(1000 + Math.random() * 9000);
+            const protocolo = `OS-${randomNum}`;
+            document.getElementById('inputProtocoloDisplay').innerText = protocolo;
+            document.getElementById('hiddenProtocolo').value = protocolo;
+        }
+
+        // ========== LÓGICA PAGAMENTO PARCIAL (SEM AUTO‑FILL) ==========
+        function initPagamentoParcial() {
+            const radioIntegral = document.getElementById('pagamentoIntegral');
+            const radioParcial = document.getElementById('pagamentoParcial');
+            const camposParcial = document.getElementById('camposParcial');
+            const statusSelect = document.getElementById('inputStatus');
+            const valorTotalInput = document.getElementById('inputValor');
+            const valorPagoInput = document.getElementById('inputValorPago');
+            const valorRestanteInput = document.getElementById('inputValorRestante');
+            const restanteFormatado = document.getElementById('restanteFormatado');
+            const btnSugerir = document.getElementById('btnSugerir50');
+
+            // Função que calcula o saldo restante baseado no que o usuário digitou
+            function calcularRestante() {
+                const total = parseFloat(valorTotalInput.value) || 0;
+                const pago = parseFloat(valorPagoInput.value) || 0;
+                const restante = Math.max(total - pago, 0);
+                valorRestanteInput.value = restante.toFixed(2);
+                restanteFormatado.innerText = restante.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            }
+
+            // Alternar entre integral / parcial
+            function alternarTipoPagamento() {
+                if (radioParcial.checked) {
+                    camposParcial.style.display = 'block';
+                    setTimeout(() => camposParcial.style.opacity = '1', 10);
+                    // Adiciona opção 'Pago Parcial' se não existir
+                    if (![...statusSelect.options].some(opt => opt.value === 'Pago Parcial')) {
+                        const opt = document.createElement('option');
+                        opt.value = 'Pago Parcial';
+                        opt.text = '🟡 Pago Parcial (entrada)';
+                        statusSelect.add(opt);
+                    }
+                    statusSelect.value = 'Pago Parcial';
+                    // NÃO preenchemos o valorPago automaticamente!
+                    // Apenas recalcula o restante se houver algum valor já digitado
+                    calcularRestante();
+                } else {
+                    camposParcial.style.opacity = '0';
+                    setTimeout(() => camposParcial.style.display = 'none', 150);
+                    // Remove opção 'Pago Parcial'
+                    for (let i = statusSelect.options.length - 1; i >= 0; i--) {
+                        if (statusSelect.options[i].value === 'Pago Parcial') statusSelect.remove(i);
+                    }
+                    if (statusSelect.value === 'Pago Parcial') statusSelect.value = 'Pendente';
+                    // Limpa campos parciais
+                    valorPagoInput.value = '';
+                    valorRestanteInput.value = '';
+                    restanteFormatado.innerText = 'R$ 0,00';
+                }
+            }
+
+            // Botão sugestivo: 50% do total
+            function sugerirMetade() {
+                const total = parseFloat(valorTotalInput.value) || 0;
+                if (total > 0) {
+                    valorPagoInput.value = (total / 2).toFixed(2);
+                    calcularRestante();
+                } else {
+                    Swal.fire({ icon: 'info', text: 'Informe o valor total primeiro.', timer: 1800, showConfirmButton: false });
+                }
+            }
+
+            // Eventos
+            radioIntegral.addEventListener('change', alternarTipoPagamento);
+            radioParcial.addEventListener('change', alternarTipoPagamento);
+            btnSugerir.addEventListener('click', sugerirMetade);
+
+            // Calcular restante sempre que valor total ou pago mudar (somente no modo parcial)
+            valorTotalInput.addEventListener('input', function() {
+                if (radioParcial.checked) calcularRestante();
+            });
+            valorPagoInput.addEventListener('input', function() {
+                if (radioParcial.checked) calcularRestante();
+            });
+
+            // Validação: valor pago não pode ser maior que total
+            valorPagoInput.addEventListener('blur', function() {
+                if (radioParcial.checked) {
+                    let pago = parseFloat(valorPagoInput.value) || 0;
+                    const total = parseFloat(valorTotalInput.value) || 0;
+                    if (pago > total) {
+                        valorPagoInput.value = total.toFixed(2);
+                        Swal.fire({ icon: 'info', text: 'Valor pago ajustado para o total.', timer: 1600, showConfirmButton: false });
+                    }
+                    calcularRestante();
+                }
+            });
+
+            // Iniciar estado (integral visível)
+            alternarTipoPagamento();
+        }
+
+        // ========== SUBMIT ==========
+        document.getElementById('formTransaction').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('editId').value;
+            const isParcial = document.getElementById('pagamentoParcial').checked;
+            const protocolo = document.getElementById('hiddenProtocolo').value;
+            const cliente = document.getElementById('inputCliente').value.trim();
+            if (!cliente) {
+                Swal.fire('Cliente obrigatório', 'Informe o nome do cliente.', 'warning');
+                return;
+            }
+            const valorTotal = parseFloat(document.getElementById('inputValor').value) || 0;
+            if (valorTotal <= 0) {
+                Swal.fire('Valor inválido', 'O valor total deve ser maior que zero.', 'warning');
+                return;
+            }
+
+            let valorPago = null;
+            let valorRestante = null;
+            if (isParcial) {
+                valorPago = parseFloat(document.getElementById('inputValorPago').value) || 0;
+                valorRestante = parseFloat(document.getElementById('inputValorRestante').value) || 0;
+                if (valorPago <= 0) {
+                    Swal.fire('Entrada necessária', 'Informe o valor pago para pagamento parcial.', 'warning');
+                    return;
+                }
+                if (valorPago > valorTotal) {
+                    Swal.fire('Valor pago inválido', 'O valor pago não pode ser maior que o total.', 'warning');
+                    return;
+                }
+            }
+
+            const novaTransacao = {
+                id: id || Date.now().toString(),
+                protocolo: protocolo,
+                cliente: cliente,
+                telefone: document.getElementById('inputTelefone').value,
+                data: document.getElementById('inputData').value,
+                descricao: document.getElementById('inputDescricao').value,
+                status: document.getElementById('inputStatus').value,
+                valor: valorTotal,
+                parcial: isParcial,
+                valorPago: isParcial ? valorPago : null,
+                valorRestante: isParcial ? valorRestante : null
+            };
+
+            if (id) {
+                const index = transacoes.findIndex(t => t.id === id);
+                transacoes[index] = novaTransacao;
+            } else {
+                transacoes.push(novaTransacao);
+            }
+
+            localStorage.setItem('sistFinData', JSON.stringify(transacoes));
+            window.parent.postMessage({ type: 'osAtualizada', data: transacoes }, '*');
+
+            limparFormulario();
+            Swal.fire({
+                icon: 'success',
+                title: 'O.S. registrada',
+                text: isParcial ? 'Pagamento parcial salvo.' : 'Ordem de serviço confirmada.',
+                timer: 1600,
+                showConfirmButton: false
+            }).then(() => {
+                window.parent.location.href = 'index.html';
+            });
+        });
+
+        // ========== LIMPAR FORMULÁRIO ==========
+        function limparFormulario() {
+            document.getElementById('formTransaction').reset();
+            document.getElementById('editId').value = '';
+            document.getElementById('inputData').valueAsDate = new Date();
+            gerarNovoProtocolo();
+            document.getElementById('pagamentoIntegral').checked = true;
+            document.getElementById('pagamentoParcial').checked = false;
+            const event = new Event('change', { bubbles: true });
+            document.getElementById('pagamentoIntegral').dispatchEvent(event);
+        }
+
+        // ========== EDIÇÃO (CARREGAR DADOS) ==========
+        function carregarEdicao() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const editId = urlParams.get('edit');
+            if (!editId) return;
+            const t = transacoes.find(x => x.id == editId);
+            if (!t) return;
+
+            document.getElementById('editId').value = t.id;
+            document.getElementById('hiddenProtocolo').value = t.protocolo;
+            document.getElementById('inputProtocoloDisplay').innerText = t.protocolo;
+            document.getElementById('inputCliente').value = t.cliente || '';
+            document.getElementById('inputTelefone').value = t.telefone || '';
+            document.getElementById('inputData').value = t.data || new Date().toISOString().split('T')[0];
+            document.getElementById('inputDescricao').value = t.descricao || '';
+            document.getElementById('inputValor').value = t.valor || 0;
+
+            if (t.parcial === true || t.status === 'Pago Parcial' || (t.valorPago != null && t.valorPago > 0)) {
+                document.getElementById('pagamentoParcial').checked = true;
+                document.getElementById('pagamentoIntegral').checked = false;
+                const event = new Event('change', { bubbles: true });
+                document.getElementById('pagamentoParcial').dispatchEvent(event);
+                document.getElementById('inputValorPago').value = t.valorPago || '';
+                setTimeout(() => {
+                    // recalcular restante com o valor pago carregado
+                    const total = parseFloat(document.getElementById('inputValor').value) || 0;
+                    const pago = parseFloat(document.getElementById('inputValorPago').value) || 0;
+                    document.getElementById('inputValorRestante').value = (total - pago).toFixed(2);
+                    document.getElementById('restanteFormatado').innerText = (total - pago).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                }, 30);
+            } else {
+                document.getElementById('pagamentoIntegral').checked = true;
+                document.getElementById('pagamentoParcial').checked = false;
+                const event = new Event('change', { bubbles: true });
+                document.getElementById('pagamentoIntegral').dispatchEvent(event);
+                document.getElementById('inputStatus').value = t.status || 'Pendente';
+            }
+        }
+
+        // ========== INICIALIZAÇÃO ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('inputData').valueAsDate = new Date();
+            gerarNovoProtocolo();
+            aplicarMascaraTelefone();
+            initPagamentoParcial();
+            carregarEdicao();
+        });
+
+        window.limparFormulario = limparFormulario;
+    </script>
+</body>
+</html>
